@@ -407,3 +407,30 @@ PRs #1 and #2 were merged into `main` at the owner's request. Branch `find-repla
 
 1. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
 2. Match-case and whole-word toggles (Alt+C, Alt+W) in the bar.
+
+## 2026-12-18: Match case and whole word
+
+PR #3 (Replace) was merged at the owner's request. Branch `find-toggles` from `main`. Closes the second item of the
+previous section's next steps.
+
+### What changed
+
+- With the find bar open, Alt+C toggles match case and Alt+W toggles whole word, as in VS Code; the search reruns from
+  the current match. Both apply to find, F3, the match count, replace and replace all. The bar shows `Aa` and `ab`,
+  highlighted when on. See [ARCHITECTURE.md](ARCHITECTURE.md#find).
+- The event loop handles `WM_SYSCHAR` itself while the bar is open instead of dispatching it, so Alt+C and Alt+W do not
+  make the system beep; with the bar closed, Alt keys reach the system as before.
+- 5 new tests (they post `WM_SYSCHAR`); the test driver gained `Send-VsxSysChar`.
+
+### Results (EXECUTED)
+
+| Item | Result |
+|---|---|
+| Build | 36,864 bytes; SHA-256 `F6E20B361B3A2D3640FAE4C31CC6BEE13C2C14A4CDC6FC512A2728B7752BD681`; identical on rebuild |
+| Tests | 67 passed, 0 failed, on two consecutive runs ([test-results-find-toggles.json](evidence/2026-12-18/test-results-find-toggles.json)) |
+| Key path | A posted `WM_SYSKEYDOWN` for C went through `TranslateMessage` and toggled match case ([m2-find-toggles.png](evidence/2026-12-18/m2-find-toggles.png)). Whether a physical Alt+C beeps was not checked (NOT RUN) |
+
+### Next executable steps
+
+1. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+2. Highlight the other visible matches while the bar is open.

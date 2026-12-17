@@ -18,7 +18,8 @@ built from an XAX semantic graph. It is not yet a VS Code replacement. See
   **Ctrl+A**.
 - **Ctrl+C**, **Ctrl+X** and **Ctrl+V** through the system clipboard; with nothing selected they copy or cut the
   whole line, and pasting it inserts it above the caret's line.
-- **Ctrl+F** find: type to search, **Enter**/**F3** next, **Shift+Enter**/**Shift+F3** previous, **Esc** to close.
+- **Ctrl+F** find: type to search, **Enter**/**F3** next, **Shift+Enter**/**Shift+F3** previous, **Esc** to close;
+  **Alt+C** match case, **Alt+W** whole word.
   **Ctrl+H** adds Replace: **Tab** switches fields, **Enter** replaces one, **Ctrl+Alt+Enter** replaces all.
 - **Ctrl+Z** undo and **Ctrl+Y** / **Ctrl+Shift+Z** redo; typing undoes a word at a time, and undoing back
   to the saved text marks the file unmodified.

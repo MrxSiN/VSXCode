@@ -105,3 +105,8 @@ function Send-VsxMouse([IntPtr] $Hwnd, [string] $Kind, [int] $X, [int] $Y, [swit
     $wp = @{ down = 1; move = 1; up = 0 }[$Kind] + $(if ($Shift) { 4 } else { 0 })
     [void][VsxTest.Win32]::PostMessageA($Hwnd, $msg, [IntPtr] $wp, [IntPtr] (($Y -shl 16) -bor $X))
 }
+
+# Alt+letter arrives as WM_SYSCHAR; posting it directly avoids holding Alt.
+function Send-VsxSysChar([IntPtr] $Hwnd, [char] $Char) {
+    [void][VsxTest.Win32]::PostMessageA($Hwnd, 0x106, [IntPtr][int] $Char, [IntPtr] 0x20000001)
+}
