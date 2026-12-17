@@ -1,0 +1,87 @@
+[
+  {
+    "test": "privacy.imports-allowlist",
+    "result": "PASS",
+    "detail": "gdi32.dll,kernel32.dll,user32.dll"
+  },
+  {
+    "test": "privacy.scanner-positive-control",
+    "result": "PASS",
+    "detail": "curl.exe imports ws2_32.dll"
+  },
+  {
+    "test": "privacy.no-dynamic-loading-or-urls",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "editor.open-edit-save",
+    "result": "PASS",
+    "detail": "A\\nhello\\nworld!"
+  },
+  {
+    "test": "editor.title-clean-on-open",
+    "result": "PASS",
+    "detail": "VSXCode"
+  },
+  {
+    "test": "editor.title-modified",
+    "result": "PASS",
+    "detail": "VSXCode - modified"
+  },
+  {
+    "test": "editor.title-clean-after-save",
+    "result": "PASS",
+    "detail": "VSXCode"
+  },
+  {
+    "test": "editor.save-leaves-no-temp",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "editor.keys-and-crlf",
+    "result": "PASS",
+    "detail": "abcdef\\r\\nxyZ\\r\\n    loer line"
+  },
+  {
+    "test": "editor.new-file-created",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "safety.original-untouched-on-close",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "safety.recovery-file-written",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "safety.oversized-read-only",
+    "result": "PASS",
+    "detail": "VSXCode - read-only (file too large or unreadable)"
+  },
+  {
+    "test": "safety.oversized-not-modified",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "editor.untitled-clean-exit",
+    "result": "PASS",
+    "detail": "exit=0"
+  },
+  {
+    "test": "privacy.no-sockets-during-session",
+    "result": "PASS",
+    "detail": "max sockets seen=0 (socket-table sampling, not packet capture)"
+  },
+  {
+    "test": "editor.exit-code-zero",
+    "result": "PASS",
+    "detail": "exit=0"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "xaxRepository": "https://github.com/MrxSiN/XAX",
+  "xaxCommit": "b567cb1aa7486b229ecb723259e75e3a085200bd",
+  "windowsSeedRelease": "0055",
+  "windowsSeedPath": "compiler/bootstrap/windows/xaxc-windows-x86_64.exe",
+  "windowsSeedSha256": "1c4641974f24f5925d68a7f79194e3f662740844b2058ecc5163e8dc934b77b9",
+  "windowsBaseRequest": "compiler/integration/windows_helpers/hash_request.xax",
+  "windowsBaseRequestRoot": "7afd44ecc06586e7442c278b49b97487a8e9cd7597a560d881510627555505b1"
+}
