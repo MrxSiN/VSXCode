@@ -65,12 +65,12 @@ separate its own overhead and measure first paint before a same-machine comparis
    Later changes go through `xaxc edit` views and batches.
 6. **`FreeConsole` at startup** until XAX can emit GUI-subsystem executables.
 
-### Upstream XAX gaps found (issues not filed; filing needs the owner's go-ahead)
+### Upstream XAX gaps found (filed later: see "Upstream issues filed" below)
 
 | Gap | Evidence | Effect here |
 |---|---|---|
 | PE executables are always console subsystem | `compiler/reference/xax_pe.py:237`; built image has subsystem 3 | A console appears when VSXCode starts from Explorer |
-| Seed 0055 does not elide borrowed-view returns on `call.direct` with 5 machine operands | `NATIVE-CALL-ARITY` `[5, 2]` on `write_span`; the same signature with 4 operands builds | Helpers must take at most 4 machine arguments |
+| Seed 0055 does not elide borrowed-view returns on `call.direct` with 5 machine operands (the trigger is narrower; see below) | `NATIVE-CALL-ARITY` `[5, 2]` on `write_span`; the same signature with 4 operands builds | Helpers must take at most 4 machine arguments |
 | No demonstrated WndProc-style callback | No GUI or callback example in the XAX repository at the pinned commit | No custom window class, so no proper paint, IME or accessibility handling |
 | No UTF-16 or Unicode text facilities | Survey; `xax.text` has no encoding conversion | ANSI-only text and paths |
 
@@ -93,3 +93,20 @@ separate its own overhead and measure first paint before a same-machine comparis
 3. Double-buffered rendering (`CreateCompatibleDC` / `BitBlt`) to remove flicker, and Consolas through `CreateFontA`.
 4. Benchmark harness v2: first-paint detection and a GUI-subsystem launch path, then same-machine baselines against
    VSCodium.
+
+## 2026-12-18: Upstream issues filed
+
+The four gaps above are filed in MrxSiN/XAX:
+
+| Issue | Gap |
+|---|---|
+| [MrxSiN/XAX#444](https://github.com/MrxSiN/XAX/issues/444) | PE executables cannot choose the GUI subsystem |
+| [MrxSiN/XAX#445](https://github.com/MrxSiN/XAX/issues/445) | `NATIVE-CALL-ARITY` on a five-operand call |
+| [MrxSiN/XAX#446](https://github.com/MrxSiN/XAX/issues/446) | No window-procedure (`WNDPROC`) callback path |
+| [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) | No UTF-8 / UTF-16 conversion for wide-string APIs |
+
+The call-arity entry in the table above states the trigger too broadly. A minimal reproduction (EXECUTED, seed 0055)
+shows that five machine operands alone build, and so does a five-operand callee that only loads. The rejection needs
+five machine operands **and** a callee that passes the borrowed view's memory to a `call.foreign`. The same callee
+with four operands builds, and its executable exits 0. The VSXCode workaround (at most four machine operands for such
+helpers) is unchanged.
