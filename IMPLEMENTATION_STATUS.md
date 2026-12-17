@@ -341,3 +341,38 @@ Same branch (`text-engine-slice`, PR #2). Closes the first item of the previous 
 1. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
 2. Find (Ctrl+F) in the document, which needs a text input surface without a WndProc
    ([MrxSiN/XAX#446](https://github.com/MrxSiN/XAX/issues/446)) or drawn in the editor's own frame.
+
+## 2026-12-18: Find
+
+Same branch (`text-engine-slice`, PR #2). Closes the second item of the previous section's next steps without a
+WndProc: the find bar is drawn into the editor's own frame and its input is handled by the editor.
+
+### What changed
+
+- Ctrl+F opens the bar, seeded from a one-line selection. Typing searches incrementally; Enter/F3 and
+  Shift+Enter/Shift+F3 go to the next and previous match, wrapping; Esc closes it with the match selected. The bar
+  shows the match index and count, or "No results". See [ARCHITECTURE.md](ARCHITECTURE.md#find).
+- The recovery-path region is documented at its real maximum (2,065 bytes) to make room for the query and bar text.
+- 8 new tests ([m2-find.png](evidence/2026-12-18/m2-find.png) shows the bar on this repository's ARCHITECTURE.md).
+- Test driver fix: `Send-VsxModKey` and `Send-VsxShiftChar` now wait 200 ms before setting Shift or Ctrl. Without it,
+  keys posted just before were read with the modifier held. `engine.undo-backspace-and-shift-redo` failed once this
+  way; an isolated repeat failed 10 or 9 of 12 times on the previous and the new build alike, and 0 of 12 after the fix.
+
+### Results
+
+| Item | Status | Result |
+|---|---|---|
+| Build | EXECUTED | 33,280 bytes; SHA-256 `803985BFC2C2D1D6202F3E12CC9C0BF40AAA8186773B85D515E98407D8E090BF`; identical on rebuild |
+| Tests | EXECUTED | 56 passed, 0 failed, on two consecutive runs ([test-results-find.json](evidence/2026-12-18/test-results-find.json)) |
+| Find cost on 7.2 MB | MEASURED | One probe with `VSXCODE_LATENCY_LOG`: about 14 ms per query keystroke (search from the current match plus a full count) and about 28 ms per Enter (a full wrap-around search plus a count). Not saved as a file; rerun by typing a query in a large file with the variable set |
+
+### Known gaps
+
+- No Replace, match-case, whole-word or regex options, and other matches are not highlighted.
+- The query cannot be edited except at its end, and cannot be pasted into.
+- Each step recounts all matches, a full pass over the document.
+
+### Next executable steps
+
+1. Replace (Ctrl+H) in the same bar.
+2. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.

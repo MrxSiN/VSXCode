@@ -245,6 +245,31 @@ try {
     [void](Invoke-Session $qc { param($h) Start-Sleep -Milliseconds 200; 1..4 | ForEach-Object { Send-VsxMouse $h down 71 5; Send-VsxMouse $h up 71 5 }; Send-VsxChars $h 'Q'; Send-VsxChars $h $CTRL_S })
     Check 'nav.fourth-click-places-caret' (((Get-Text $qc) -replace 'Q', '') -ceq 'hello world' -and (Get-Text $qc).Contains('Q')) (Get-Text $qc)
 
+    # --- Find bar: incremental, case-insensitive, wrapping; Esc leaves the match selected ----------------------------
+    $CTRL_F = [string][char] 6; $ESC = [string][char] 27; $VK_F3 = 0x72
+    $findText = 'alpha beta alpha gamma ALPHA'
+    function Invoke-Find([string] $Name, [scriptblock] $Steps) {
+        $path = Join-Path $ws "$Name.txt"; Set-Text $path $findText
+        [void](Invoke-Session $path { param($h) & $Steps $h; Send-VsxChars $h 'X'; Send-VsxChars $h $CTRL_S })
+        Get-Text $path
+    }
+    $r = Invoke-Find 'find-next' { param($h) Send-VsxChars $h "${CTRL_F}alpha`n$ESC" }
+    Check 'find.incremental-then-next' ($r -ceq 'alpha beta X gamma ALPHA') $r
+    $r = Invoke-Find 'find-case' { param($h) Send-VsxChars $h "${CTRL_F}alpha`n`n$ESC" }
+    Check 'find.case-insensitive' ($r -ceq 'alpha beta alpha gamma X') $r
+    $r = Invoke-Find 'find-wrap' { param($h) Send-VsxChars $h "${CTRL_F}alpha`n`n`n$ESC" }
+    Check 'find.wraps-to-start' ($r -ceq 'X beta alpha gamma ALPHA') $r
+    $r = Invoke-Find 'find-prev' { param($h) Send-VsxChars $h "${CTRL_F}alpha"; Send-VsxShiftChar $h 13; Send-VsxChars $h $ESC }
+    Check 'find.shift-enter-previous-wraps' ($r -ceq 'alpha beta alpha gamma X') $r
+    $r = Invoke-Find 'find-backspace' { param($h) Send-VsxChars $h "${CTRL_F}betx"; Send-VsxChars $h ([string][char] 8); Send-VsxChars $h $ESC }
+    Check 'find.backspace-edits-query' ($r -ceq 'alpha Xa alpha gamma ALPHA') $r
+    $r = Invoke-Find 'find-none' { param($h) Send-VsxChars $h "${CTRL_F}zzz$ESC" }
+    Check 'find.no-match-keeps-caret' ($r -ceq 'Xalpha beta alpha gamma ALPHA') $r
+    $r = Invoke-Find 'find-seed' { param($h) Send-VsxModKey $h $VK_RIGHT 4 -Shift; Send-VsxChars $h "$CTRL_F$ESC"; Send-VsxKey $h $VK_F3 }
+    Check 'find.seed-from-selection-and-f3' ($r -ceq 'alpha beta Xa gamma ALPHA') $r
+    $r = Invoke-Find 'find-keys-ignored' { param($h) Send-VsxChars $h "${CTRL_F}gamma"; Send-VsxKey $h $VK_DELETE; Send-VsxKey $h $VK_LEFT; Send-VsxChars $h $ESC }
+    Check 'find.document-keys-ignored-while-open' ($r -ceq 'alpha beta alpha X ALPHA') $r
+
     # --- Clipboard (the user's clipboard text is saved and restored) ---------------------------------------------
     $savedClip = Get-Clipboard -Raw
     try {

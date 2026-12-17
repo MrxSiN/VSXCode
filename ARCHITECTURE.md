@@ -51,6 +51,7 @@ path yet). `@vsxcode_main`:
 | `delete_selection`, `type_bytes` | Replace the selection with typed or pasted bytes |
 | `copy_sel`, `copy_out`, `count_lf`, `paste`, `open_clip`, `line_hi` | `CF_TEXT` clipboard: copy in the document's line endings (the whole line when nothing is selected), paste with CRLF folded to LF; `OpenClipboard` is retried for up to about 100 ms |
 | `lat_init`, `lat_mark`, `lat_frame`, `lat_dump` | Opt-in keystroke latency recording (see below) |
+| `open_find`, `find_char`, `find_run`, `find_scan`, `match_at`, `count_matches`, `compose_bar`, `utoa`, `draw_find` | Find bar (see below) |
 | `mark_state` | Modified flag and title from the document state id versus the saved one |
 | `line_start`, `line_end`, `caret_line`, `seek_line`, `seek_fwd`, `back_nl`, `count_lf` | Line arithmetic over the byte buffer, using the line cache |
 | `save`, `write_recovery`, `write_body`, `write_span` | Atomic save: write the recovery file, then `MoveFileExA(REPLACE_EXISTING, WRITE_THROUGH)` |
@@ -69,11 +70,16 @@ path yet). `@vsxcode_main`:
 | 256–496 | — | Window class, the four titles, the recovery suffix, `"\r\n"`, four spaces (480), `"Consolas"` (488) |
 | 576 | 60 | `TEXTMETRICA` |
 | 504 | 20 | `"VSXCODE_LATENCY_LOG"` |
+| 528–553 | — | Find bar strings: `"Find: "`, `" of "` (536), `"No results"` (544) |
 | 1024 | 2048 | Copy of the command line; the path is a slice of it |
-| 3200 | 4096 | Recovery path |
+| 3200 | 2176 | Recovery path (at most 2,065 bytes: the command line is capped at 2,048) |
+| 5376 | 256 | Find query |
+| 5600 | 16 | Digit scratch for the match count |
+| 5632 | 512 | Find bar text |
 | 7296 | 32 | Latency state: pending counter value, counter frequency (7304), sample count (7312), enabled (7316), scratch (7320) |
 | 7328 | 8 | Line cache: a line number and the offset where it starts (7332) |
 | 7336 | 4 | Click count of the current multi-click (1–3) |
+| 7340 | 4 each | Find bar open, query length (7344), match count (7348), current match index (7352) |
 | 7424 | 768 | Latency output path |
 | 8192 | 8 MiB | Document bytes, LF line endings |
 | 8396800 | 3 MiB | Undo records |
@@ -89,6 +95,16 @@ Line numbers come from a one-entry line cache: a line number and the offset wher
 answer as the new cache. The caret and the first visible line are within a screen of each other, so each frame
 scans only nearby text. An edit before the cached line's start resets the cache to line 0; edits at or after it
 cannot move that start.
+
+## Find
+
+Ctrl+F opens a bar drawn into the frame at the top right: `Find: <query>`, a caret, and `k of n` or `No results`.
+A selection within one line of up to 255 bytes becomes the query; otherwise the previous query is kept. While the
+bar is open, characters edit the query and the search runs from the selection start (incremental), Enter or F3 goes
+to the next match and Shift+Enter or Shift+F3 to the previous, both wrapping. Esc closes the bar and leaves the match
+selected. Other keys are ignored and Ctrl shortcuts other than Ctrl+S do nothing; a click in the text closes the bar.
+F3 and Shift+F3 also work with the bar closed. Matching is ASCII case-insensitive and cannot span lines. Each search
+and each count is one pass over the document.
 
 ## Keystroke latency
 

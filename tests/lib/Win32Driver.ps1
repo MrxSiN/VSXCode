@@ -65,6 +65,9 @@ if (-not ('VsxTest.Modifiers' -as [type])) {
 [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
 [DllImport("user32.dll")] static extern bool PostMessageA(IntPtr h, uint m, IntPtr w, IntPtr l);
 public static bool Post(IntPtr hwnd, uint msg, int w, int count, int waitMs, bool shift, bool ctrl) {
+    // Let input posted earlier be processed first: the modifier state set below applies to every message the editor
+    // reads while it is set, not only to the ones posted here.
+    System.Threading.Thread.Sleep(200);
     uint target = GetWindowThreadProcessId(hwnd, IntPtr.Zero), me = GetCurrentThreadId();
     if (!AttachThreadInput(me, target, true)) return false;
     try {
