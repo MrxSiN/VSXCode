@@ -221,6 +221,30 @@ try {
     [void](Invoke-Session $dc { param($h) Start-Sleep -Milliseconds 200; Send-VsxMouse $h down 71 5; Send-VsxMouse $h up 71 5; Send-VsxMouse $h down 71 5; Send-VsxMouse $h up 71 5; Send-VsxChars $h 'Z'; Send-VsxChars $h $CTRL_S })
     Check 'nav.double-click-selects-word' ((Get-Text $dc) -ceq 'hello Z') (Get-Text $dc)
 
+    # --- Word deletion and triple-click ------------------------------------------------------------------------
+    $wd1 = Join-Path $ws 'wordbs.txt'; Set-Text $wd1 'foo bar baz'
+    [void](Invoke-Session $wd1 { param($h) Send-VsxKey $h $VK_END; Send-VsxChars $h ([string][char] 127); Send-VsxChars $h ([string][char] 127); Send-VsxChars $h $CTRL_S })
+    Check 'edit.ctrl-backspace-deletes-word' ((Get-Text $wd1) -ceq 'foo ') "[$(Get-Text $wd1)]"
+
+    $wd2 = Join-Path $ws 'worddel.txt'; Set-Text $wd2 'foo bar baz'
+    $wdMid = @{}
+    [void](Invoke-Session $wd2 {
+        param($h)
+        Send-VsxModKey $h $VK_DELETE 1 -Ctrl; Send-VsxModKey $h $VK_DELETE 1 -Ctrl; Send-VsxChars $h $CTRL_S; Start-Sleep -Milliseconds 200
+        $wdMid.text = Get-Text $wd2
+        Send-VsxChars $h $CTRL_Z; Send-VsxChars $h $CTRL_S
+    })
+    Check 'edit.ctrl-delete-deletes-word' ($wdMid.text -ceq ' baz') "[$($wdMid.text)]"
+    Check 'edit.undo-word-delete' ((Get-Text $wd2) -ceq ' bar baz') "[$(Get-Text $wd2)]"
+
+    $tc = Join-Path $ws 'triple.txt'; Set-Text $tc "first line`nsecond"
+    [void](Invoke-Session $tc { param($h) Start-Sleep -Milliseconds 200; 1..3 | ForEach-Object { Send-VsxMouse $h down 20 5; Send-VsxMouse $h up 20 5 }; Send-VsxChars $h 'Z'; Send-VsxChars $h $CTRL_S })
+    Check 'nav.triple-click-selects-line' ((Get-Text $tc) -ceq 'Zsecond') (Get-Text $tc).Replace("`n", '\n')
+
+    $qc = Join-Path $ws 'quad.txt'; Set-Text $qc 'hello world'
+    [void](Invoke-Session $qc { param($h) Start-Sleep -Milliseconds 200; 1..4 | ForEach-Object { Send-VsxMouse $h down 71 5; Send-VsxMouse $h up 71 5 }; Send-VsxChars $h 'Q'; Send-VsxChars $h $CTRL_S })
+    Check 'nav.fourth-click-places-caret' (((Get-Text $qc) -replace 'Q', '') -ceq 'hello world' -and (Get-Text $qc).Contains('Q')) (Get-Text $qc)
+
     # --- Clipboard (the user's clipboard text is saved and restored) ---------------------------------------------
     $savedClip = Get-Clipboard -Raw
     try {

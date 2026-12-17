@@ -315,3 +315,29 @@ identical on rebuild; tests 43 passed, 0 failed ([test-results-line-cache.json](
 
 1. Ctrl+Backspace/Ctrl+Delete and triple-click, reusing the word boundaries.
 2. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+
+## 2026-12-18: Word deletion and triple-click
+
+Same branch (`text-engine-slice`, PR #2). Closes the first item of the previous section's next steps.
+
+### What changed
+
+- Ctrl+Backspace (the `WM_CHAR` 127 that `TranslateMessage` produces for it) deletes back to the previous word
+  boundary; Ctrl+Delete deletes forward to the next. Both use the Ctrl+Left/Right boundaries, delete the selection
+  instead when there is one, are refused on read-only documents, and are one undo step each.
+- Triple-click selects the caret's line including its newline. The click count resets after three, so a fourth quick
+  click places the caret, as in VS Code.
+- 6 new tests. The Ctrl+Backspace tests post `WM_CHAR` 127 directly rather than a real key press.
+
+### Results (EXECUTED)
+
+| Item | Result |
+|---|---|
+| Build | 28,672 bytes; SHA-256 `CDF0D324A2B7027A43F66FC49E017398AC4178EB794AD2F15342DB9612A6A2C3`; identical on rebuild |
+| Tests | 48 passed, 0 failed, on two consecutive runs ([test-results-word-delete.json](evidence/2026-12-18/test-results-word-delete.json)) |
+
+### Next executable steps
+
+1. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+2. Find (Ctrl+F) in the document, which needs a text input surface without a WndProc
+   ([MrxSiN/XAX#446](https://github.com/MrxSiN/XAX/issues/446)) or drawn in the editor's own frame.

@@ -43,7 +43,7 @@ path yet). `@vsxcode_main`:
 | `load` | Opens the document. Missing → new document; unreadable or ≥ 8 MiB → read-only |
 | `normalize_eol` | Converts CRLF pairs to LF in a byte range (the loaded file or pasted text) |
 | `on_char`, `key_down`, `wheel` | Keyboard input, Ctrl shortcuts and scrolling |
-| `mouse_down`, `mouse_move`, `pos_from_point` | Click, Shift+click, drag and double-click selection; maps a client point to a position |
+| `mouse_down`, `mouse_move`, `pos_from_point` | Click, Shift+click, drag, double-click (word) and triple-click (line) selection; maps a client point to a position |
 | `char_class`, `run_start`, `run_end`, `word_left`, `word_right`, `select_word` | Word boundaries: newline, spaces, word characters (letters, digits, `_`, bytes ≥ 128) and other punctuation |
 | `set_sel`, `sel_lo`, `sel_hi` | Caret and anchor; the desired column for Up/Down |
 | `begin_action`, `log_record`, `edit_insert`, `edit_delete`, `undo`, `redo` | Recorded edits and the undo and redo stacks |
@@ -73,6 +73,7 @@ path yet). `@vsxcode_main`:
 | 3200 | 4096 | Recovery path |
 | 7296 | 32 | Latency state: pending counter value, counter frequency (7304), sample count (7312), enabled (7316), scratch (7320) |
 | 7328 | 8 | Line cache: a line number and the offset where it starts (7332) |
+| 7336 | 4 | Click count of the current multi-click (1–3) |
 | 7424 | 768 | Latency output path |
 | 8192 | 8 MiB | Document bytes, LF line endings |
 | 8396800 | 3 MiB | Undo records |
@@ -113,6 +114,6 @@ rather than refusing the edit; an edit too large for the undo region is applied 
 ## Limits of this slice
 
 Text is single-byte (Latin-1 through the ANSI APIs). There is no UTF-8 or UTF-16, IME, bidi, grapheme handling,
-horizontal scrolling, triple-click line selection, or Ctrl+Backspace/Ctrl+Delete word deletion. A double-click is
-detected from the message time and position, because the system Static class has no `CS_DBLCLKS`. Pasted text of 1 MiB or more is ignored.
+or horizontal scrolling. Double- and triple-clicks are detected from the message time and position, because the system
+Static class has no `CS_DBLCLKS`. Pasted text of 1 MiB or more is ignored.
 Untitled documents cannot be saved, because there is no Save As dialog. The full list is in [FEATURE_MATRIX.json](FEATURE_MATRIX.json).
