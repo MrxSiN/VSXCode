@@ -270,6 +270,21 @@ try {
     $r = Invoke-Find 'find-keys-ignored' { param($h) Send-VsxChars $h "${CTRL_F}gamma"; Send-VsxKey $h $VK_DELETE; Send-VsxKey $h $VK_LEFT; Send-VsxChars $h $ESC }
     Check 'find.document-keys-ignored-while-open' ($r -ceq 'alpha beta alpha X ALPHA') $r
 
+    # --- Replace: Ctrl+H (WM_CHAR 8 with Ctrl held), Tab between fields, Enter one, Ctrl+Alt+Enter all -------------
+    $TAB = [string][char] 9; $VK_RETURN = 0x0D
+    $r = Invoke-Find 'replace-one' { param($h) Send-VsxChars $h "${CTRL_F}alpha$TAB"; Send-VsxCtrlChar $h 8; Send-VsxChars $h "Z`n$ESC" }
+    Check 'replace.enter-replaces-current-and-moves' ($r -ceq 'Z beta X gamma ALPHA') $r
+    $r = Invoke-Find 'replace-ctrl-h' { param($h) Send-VsxCtrlChar $h 8; Send-VsxChars $h "alpha${TAB}Q`n`n$ESC" }
+    Check 'replace.ctrl-h-tab-and-twice' ($r -ceq 'Q beta Q gamma X') $r
+    $r = Invoke-Find 'replace-all' { param($h) Send-VsxCtrlChar $h 8; Send-VsxChars $h "alpha${TAB}omega"; Send-VsxModKey $h $VK_RETURN 1 -Ctrl -Alt; Send-VsxChars $h $ESC }
+    Check 'replace.ctrl-alt-enter-replaces-all' ($r -ceq 'omega beta omega gamma omegaX') $r
+    $r = Invoke-Find 'replace-all-undo' { param($h) Send-VsxCtrlChar $h 8; Send-VsxChars $h "alpha${TAB}omega"; Send-VsxModKey $h $VK_RETURN 1 -Ctrl -Alt; Send-VsxChars $h "$ESC$CTRL_Z" }
+    Check 'replace.replace-all-is-one-undo' ($r -ceq 'X beta alpha gamma ALPHA') $r
+    $r = Invoke-Find 'replace-backspace' { param($h) Send-VsxCtrlChar $h 8; Send-VsxChars $h "beta${TAB}xy"; Send-VsxChars $h ([string][char] 8); Send-VsxChars $h "`n$ESC" }
+    Check 'replace.backspace-edits-replacement' ($r -ceq 'alpha xX alpha gamma ALPHA') $r
+    $r = Invoke-Find 'replace-backspace-not-ctrl-h' { param($h) Send-VsxChars $h "${CTRL_F}alpz"; Send-VsxChars $h ([string][char] 8); Send-VsxChars $h "h$ESC" }
+    Check 'replace.plain-backspace-is-not-ctrl-h' ($r -ceq 'Xa beta alpha gamma ALPHA') $r
+
     # --- Clipboard (the user's clipboard text is saved and restored) ---------------------------------------------
     $savedClip = Get-Clipboard -Raw
     try {

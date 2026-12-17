@@ -376,3 +376,34 @@ WndProc: the find bar is drawn into the editor's own frame and its input is hand
 
 1. Replace (Ctrl+H) in the same bar.
 2. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+
+## 2026-12-18: Replace
+
+PRs #1 and #2 were merged into `main` at the owner's request. Branch `find-replace` from `main`.
+
+### What changed
+
+- Ctrl+H opens the find bar with a Replace row; Tab switches fields; Enter in Replace replaces the current match and
+  selects the next; Ctrl+Alt+Enter replaces all matches as one undo step. See [ARCHITECTURE.md](ARCHITECTURE.md#find).
+- Ctrl is now passed for `WM_CHAR` so Ctrl+H (264) and Backspace (8) differ, and Alt is passed to key handling.
+- Ctrl+F always opens the bar without the Replace row.
+- The test driver can hold Alt (`Send-VsxModKey -Alt`) and send Ctrl characters (`Send-VsxCtrlChar`). 6 new tests.
+
+### Results
+
+| Item | Status | Result |
+|---|---|---|
+| Build | EXECUTED | 36,352 bytes; SHA-256 `A75816F651B54060EF042A3093D899E071D065E597CA1418DD4335C43418536D`; identical on rebuild |
+| Tests | EXECUTED | 62 passed, 0 failed, on two consecutive runs ([test-results-replace.json](evidence/2026-12-18/test-results-replace.json)) |
+| Screenshot | EXECUTED | [m2-replace.png](evidence/2026-12-18/m2-replace.png) |
+| Replace all on 7.2 MB | MEASURED | One probe with `VSXCODE_LATENCY_LOG`: 100 matches replaced in 101 ms (key to frame), all 100 present in the saved file; about 1 ms per match, so 10,000 matches would take about 10 s. Not saved as a file |
+
+### Known gaps
+
+- No preserve-case, regex or capture groups.
+- Replace all is O(matches × document size); the fix is to build the result in one pass if it matters in practice.
+
+### Next executable steps
+
+1. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+2. Match-case and whole-word toggles (Alt+C, Alt+W) in the bar.
