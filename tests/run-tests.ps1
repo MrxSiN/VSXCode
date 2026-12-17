@@ -285,6 +285,21 @@ try {
     $r = Invoke-Find 'replace-backspace-not-ctrl-h' { param($h) Send-VsxChars $h "${CTRL_F}alpz"; Send-VsxChars $h ([string][char] 8); Send-VsxChars $h "h$ESC" }
     Check 'replace.plain-backspace-is-not-ctrl-h' ($r -ceq 'Xa beta alpha gamma ALPHA') $r
 
+    # --- Find toggles: Alt+C match case, Alt+W whole word ------------------------------------------------------------
+    $r = Invoke-Find 'find-match-case' { param($h) Send-VsxChars $h "${CTRL_F}ALPHA"; Send-VsxSysChar $h 'c'; Send-VsxChars $h $ESC }
+    Check 'find.alt-c-match-case' ($r -ceq 'alpha beta alpha gamma X') $r
+    $r = Invoke-Find 'find-match-case-off' { param($h) Send-VsxChars $h "${CTRL_F}ALPHA"; Send-VsxSysChar $h 'c'; Send-VsxSysChar $h 'C'; Send-VsxChars $h "`n$ESC" }
+    Check 'find.alt-c-toggles-back' ($r -ceq 'X beta alpha gamma ALPHA') $r
+    $wwText = 'cat concatenate cat.x catalog'
+    $ww = Join-Path $ws 'whole-word.txt'; Set-Text $ww $wwText
+    [void](Invoke-Session $ww { param($h) Send-VsxChars $h "${CTRL_F}cat"; Send-VsxSysChar $h 'w'; Send-VsxChars $h "`n$ESC"; Send-VsxChars $h 'X'; Send-VsxChars $h $CTRL_S })
+    Check 'find.alt-w-whole-word' ((Get-Text $ww) -ceq 'cat concatenate X.x catalog') (Get-Text $ww)
+    $ww2 = Join-Path $ws 'whole-word-all.txt'; Set-Text $ww2 $wwText
+    [void](Invoke-Session $ww2 { param($h) Send-VsxCtrlChar $h 8; Send-VsxChars $h "cat"; Send-VsxSysChar $h 'w'; Send-VsxChars $h "${TAB}dog"; Send-VsxModKey $h $VK_RETURN 1 -Ctrl -Alt; Send-VsxChars $h $ESC; Send-VsxChars $h $CTRL_S })
+    Check 'replace.whole-word-replace-all' ((Get-Text $ww2) -ceq 'dog concatenate dog.x catalog') (Get-Text $ww2)
+    $r = Invoke-Find 'replace-match-case-all' { param($h) Send-VsxCtrlChar $h 8; Send-VsxChars $h "alpha"; Send-VsxSysChar $h 'c'; Send-VsxChars $h "${TAB}z"; Send-VsxModKey $h $VK_RETURN 1 -Ctrl -Alt; Send-VsxChars $h $ESC }
+    Check 'replace.match-case-replace-all' ($r -ceq 'z beta zX gamma ALPHA') $r
+
     # --- Clipboard (the user's clipboard text is saved and restored) ---------------------------------------------
     $savedClip = Get-Clipboard -Raw
     try {

@@ -51,7 +51,7 @@ path yet). `@vsxcode_main`:
 | `delete_selection`, `type_bytes` | Replace the selection with typed or pasted bytes |
 | `copy_sel`, `copy_out`, `count_lf`, `paste`, `open_clip`, `line_hi` | `CF_TEXT` clipboard: copy in the document's line endings (the whole line when nothing is selected), paste with CRLF folded to LF; `OpenClipboard` is retried for up to about 100 ms |
 | `lat_init`, `lat_mark`, `lat_frame`, `lat_dump` | Opt-in keystroke latency recording (see below) |
-| `open_find`, `open_replace`, `find_char`, `find_run`, `find_scan`, `match_at`, `count_matches`, `replace_one`, `replace_all`, `compose_bar`, `compose_repl`, `utoa`, `draw_find` | Find and replace bar (see below) |
+| `open_find`, `open_replace`, `find_char`, `find_toggle`, `find_run`, `find_scan`, `match_at`, `count_matches`, `replace_one`, `replace_all`, `compose_bar`, `compose_repl`, `utoa`, `draw_find` | Find and replace bar (see below) |
 | `mark_state` | Modified flag and title from the document state id versus the saved one |
 | `line_start`, `line_end`, `caret_line`, `seek_line`, `seek_fwd`, `back_nl`, `count_lf` | Line arithmetic over the byte buffer, using the line cache |
 | `save`, `write_recovery`, `write_body`, `write_span` | Atomic save: write the recovery file, then `MoveFileExA(REPLACE_EXISTING, WRITE_THROUGH)` |
@@ -69,6 +69,7 @@ path yet). `@vsxcode_main`:
 | 232 | 4 each | Document state id, last issued state id (236), saved state id (240), clipboard sequence number of the last line copy (244), last click time (248), last click position (252) |
 | 256–496 | — | Window class, the four titles, the recovery suffix, `"\r\n"`, four spaces (480), `"Consolas"` (488) |
 | 576 | 60 | `TEXTMETRICA` |
+| 640 | 8 | Find toggle labels `"Aa"`, `"ab"` (644) |
 | 504 | 20 | `"VSXCODE_LATENCY_LOG"` |
 | 528–575 | — | Find bar strings: `"Find: "`, `" of "` (536), `"No results"` (544), `"Find:    "` (556), `"Replace: "` (566) |
 | 1024 | 2048 | Copy of the command line; the path is a slice of it |
@@ -81,7 +82,7 @@ path yet). `@vsxcode_main`:
 | 7296 | 32 | Latency state: pending counter value, counter frequency (7304), sample count (7312), enabled (7316), scratch (7320) |
 | 7328 | 8 | Line cache: a line number and the offset where it starts (7332) |
 | 7336 | 4 | Click count of the current multi-click (1–3) |
-| 7340 | 4 each | Find bar open, query length (7344), match count (7348), current match index (7352), replacement length (7356), focus 0 find / 1 replace (7360), replace row shown (7364) |
+| 7340 | 4 each | Find bar open, query length (7344), match count (7348), current match index (7352), replacement length (7356), focus 0 find / 1 replace (7360), replace row shown (7364), match case (7368), whole word (7372) |
 | 7424 | 768 | Latency output path |
 | 8192 | 8 MiB | Document bytes, LF line endings |
 | 8396800 | 3 MiB | Undo records |
@@ -105,7 +106,12 @@ A selection within one line of up to 255 bytes becomes the query; otherwise the 
 bar is open, characters edit the query and the search runs from the selection start (incremental), Enter or F3 goes
 to the next match and Shift+Enter or Shift+F3 to the previous, both wrapping. Esc closes the bar and leaves the match
 selected. Other keys are ignored and Ctrl shortcuts other than Ctrl+S do nothing; a click in the text closes the bar.
-F3 and Shift+F3 also work with the bar closed. Matching is ASCII case-insensitive and cannot span lines. Each search
+F3 and Shift+F3 also work with the bar closed. Matching is ASCII case-insensitive unless match case is on, and cannot
+span lines. With the bar open, Alt+C toggles match case and Alt+W whole word; the event loop takes their
+`WM_SYSCHAR` itself and does not dispatch it, so the system does not beep for a missing menu mnemonic. Whole word
+rejects a match whose first character continues a word on its left, or whose last character continues one on its
+right (the Ctrl+Left/Right word classes). The bar shows `Aa` and `ab`, highlighted when on; both settings stay until
+toggled again. Each search
 and each count is one pass over the document.
 
 Ctrl+H opens the bar with a Replace row (focus in Replace when there is already a query). Ctrl+H and Backspace are
