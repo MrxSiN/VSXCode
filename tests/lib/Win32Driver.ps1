@@ -53,3 +53,50 @@ function Send-VsxKey([IntPtr] $Hwnd, [int] $VirtualKey, [int] $Count = 1) {
 }
 
 function Close-VsxWindow([IntPtr] $Hwnd) { [void][VsxTest.Win32]::PostMessageA($Hwnd, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero) }
+
+if (-not ('VsxTest.Modifiers' -as [type])) {
+    # Shift and Ctrl are read with GetKeyState, which posted messages cannot fake. Attaching to the editor's input queue
+    # lets the test set them in its keyboard state while the posted keys are processed.
+    Add-Type -Namespace VsxTest -Name Modifiers -MemberDefinition @'
+[DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool attach);
+[DllImport("user32.dll")] static extern bool GetKeyboardState(byte[] s);
+[DllImport("user32.dll")] static extern bool SetKeyboardState(byte[] s);
+[DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+[DllImport("user32.dll")] static extern bool PostMessageA(IntPtr h, uint m, IntPtr w, IntPtr l);
+public static bool Post(IntPtr hwnd, uint msg, int w, int count, int waitMs, bool shift, bool ctrl) {
+    // Let input posted earlier be processed first: the modifier state set below applies to every message the editor
+    // reads while it is set, not only to the ones posted here.
+    System.Threading.Thread.Sleep(200);
+    uint target = GetWindowThreadProcessId(hwnd, IntPtr.Zero), me = GetCurrentThreadId();
+    if (!AttachThreadInput(me, target, true)) return false;
+    try {
+        var s = new byte[256]; GetKeyboardState(s);
+        if (shift) { s[0x10] = 0x80; s[0xA0] = 0x80; }
+        if (ctrl) { s[0x11] = 0x80; s[0xA2] = 0x80; }
+        SetKeyboardState(s);
+        for (int i = 0; i < count; i++) PostMessageA(hwnd, msg, (IntPtr)w, (IntPtr)1);
+        System.Threading.Thread.Sleep(waitMs);
+        s[0x10] = 0; s[0xA0] = 0; s[0x11] = 0; s[0xA2] = 0; SetKeyboardState(s);
+        return true;
+    } finally { AttachThreadInput(me, target, false); }
+}
+'@
+}
+
+function Send-VsxModKey([IntPtr] $Hwnd, [int] $VirtualKey, [int] $Count = 1, [switch] $Shift, [switch] $Ctrl) {
+    if (-not [VsxTest.Modifiers]::Post($Hwnd, $WM_KEYDOWN, $VirtualKey, $Count, 300, $Shift, $Ctrl)) { throw 'AttachThreadInput failed.' }
+}
+
+function Send-VsxShiftKey([IntPtr] $Hwnd, [int] $VirtualKey, [int] $Count = 1) { Send-VsxModKey $Hwnd $VirtualKey $Count -Shift }
+
+function Send-VsxShiftChar([IntPtr] $Hwnd, [int] $Code) {
+    if (-not [VsxTest.Modifiers]::Post($Hwnd, $WM_CHAR, $Code, 1, 300, $true, $false)) { throw 'AttachThreadInput failed.' }
+}
+
+# Left-button press (optionally with MK_SHIFT), drag and release at client coordinates.
+function Send-VsxMouse([IntPtr] $Hwnd, [string] $Kind, [int] $X, [int] $Y, [switch] $Shift) {
+    $msg = @{ down = 0x201; move = 0x200; up = 0x202 }[$Kind]
+    $wp = @{ down = 1; move = 1; up = 0 }[$Kind] + $(if ($Shift) { 4 } else { 0 })
+    [void][VsxTest.Win32]::PostMessageA($Hwnd, $msg, [IntPtr] $wp, [IntPtr] (($Y -shl 16) -bor $X))
+}

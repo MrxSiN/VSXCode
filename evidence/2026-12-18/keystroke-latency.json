@@ -1,0 +1,44 @@
+{
+  "measured": "2026-12-18",
+  "keysPerScenario": 200,
+  "intervalMs": 25,
+  "exeSha256": "BA3B3B59B63DB0E2EAACDCFF2ECC0361A468014F9F8AD2F96D1F230E2D9F74FC",
+  "results": [
+    {
+      "scenario": "small-type",
+      "documentBytes": 4799,
+      "samples": 200,
+      "medianMs": 1.43,
+      "p95Ms": 2.355,
+      "p99Ms": 2.553,
+      "maxMs": 3.274
+    },
+    {
+      "scenario": "small-arrow",
+      "documentBytes": 4799,
+      "samples": 200,
+      "medianMs": 1.428,
+      "p95Ms": 2.454,
+      "p99Ms": 3.081,
+      "maxMs": 10.69
+    },
+    {
+      "scenario": "large-type-at-start",
+      "documentBytes": 7199999,
+      "samples": 200,
+      "medianMs": 2.246,
+      "p95Ms": 4.349,
+      "p99Ms": 5.512,
+      "maxMs": 7.475
+    },
+    {
+      "scenario": "large-type-at-end",
+      "documentBytes": 7199999,
+      "samples": 200,
+      "medianMs": 9.291,
+      "p95Ms": 10.571,
+      "p99Ms": 11.724,
+      "maxMs": 12.645
+    }
+  ]
+}

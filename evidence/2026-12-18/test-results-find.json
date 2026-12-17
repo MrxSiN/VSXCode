@@ -1,0 +1,282 @@
+[
+  {
+    "test": "privacy.imports-allowlist",
+    "result": "PASS",
+    "detail": "gdi32.dll,kernel32.dll,user32.dll"
+  },
+  {
+    "test": "privacy.scanner-positive-control",
+    "result": "PASS",
+    "detail": "curl.exe imports ws2_32.dll"
+  },
+  {
+    "test": "privacy.no-dynamic-loading-or-urls",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "editor.open-edit-save",
+    "result": "PASS",
+    "detail": "A\\nhello\\nworld!"
+  },
+  {
+    "test": "editor.title-clean-on-open",
+    "result": "PASS",
+    "detail": "VSXCode"
+  },
+  {
+    "test": "editor.title-modified",
+    "result": "PASS",
+    "detail": "VSXCode - modified"
+  },
+  {
+    "test": "editor.title-clean-after-save",
+    "result": "PASS",
+    "detail": "VSXCode"
+  },
+  {
+    "test": "editor.save-leaves-no-temp",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "editor.keys-and-crlf",
+    "result": "PASS",
+    "detail": "abcdef\\r\\nxyZ\\r\\n    loer line"
+  },
+  {
+    "test": "editor.new-file-created",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "safety.original-untouched-on-close",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "safety.recovery-file-written",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "safety.oversized-read-only",
+    "result": "PASS",
+    "detail": "VSXCode - read-only (file too large or unreadable)"
+  },
+  {
+    "test": "safety.oversized-not-modified",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "editor.untitled-clean-exit",
+    "result": "PASS",
+    "detail": "exit=0"
+  },
+  {
+    "test": "engine.undo-redo-typing",
+    "result": "PASS",
+    "detail": "abc "
+  },
+  {
+    "test": "engine.replace-selection-and-undo",
+    "result": "PASS",
+    "detail": "keep\\nthis"
+  },
+  {
+    "test": "engine.undo-backspace-and-shift-redo",
+    "result": "PASS",
+    "detail": "a"
+  },
+  {
+    "test": "engine.save-point-undo-clean",
+    "result": "PASS",
+    "detail": "VSXCode | VSXCode - modified"
+  },
+  {
+    "test": "engine.save-point-after-save",
+    "result": "PASS",
+    "detail": "VSXCode - modified | VSXCode"
+  },
+  {
+    "test": "engine.save-point-no-recovery",
+    "result": "PASS",
+    "detail": "xabc"
+  },
+  {
+    "test": "engine.shift-arrow-selection",
+    "result": "PASS",
+    "detail": "X world"
+  },
+  {
+    "test": "engine.sticky-column",
+    "result": "PASS",
+    "detail": "abcdef\\nxy\\nabcdeZf"
+  },
+  {
+    "test": "engine.mouse-click-shift-click",
+    "result": "PASS",
+    "detail": "Z\\nsecond"
+  },
+  {
+    "test": "engine.mouse-drag-select",
+    "result": "PASS",
+    "detail": "[]"
+  },
+  {
+    "test": "nav.ctrl-right-word-ends",
+    "result": "PASS",
+    "detail": "foo.barX bazY"
+  },
+  {
+    "test": "nav.ctrl-left-and-shift-select-word",
+    "result": "PASS",
+    "detail": "alpha Z\\ngamma"
+  },
+  {
+    "test": "nav.ctrl-home-end",
+    "result": "PASS",
+    "detail": "Ha\\nbE"
+  },
+  {
+    "test": "nav.page-down-up",
+    "result": "PASS",
+    "detail": "page=42 first=L@000"
+  },
+  {
+    "test": "nav.line-cache-consistency",
+    "result": "PASS",
+    "detail": "rows=42"
+  },
+  {
+    "test": "nav.double-click-selects-word",
+    "result": "PASS",
+    "detail": "hello Z"
+  },
+  {
+    "test": "edit.ctrl-backspace-deletes-word",
+    "result": "PASS",
+    "detail": "[foo ]"
+  },
+  {
+    "test": "edit.ctrl-delete-deletes-word",
+    "result": "PASS",
+    "detail": "[ baz]"
+  },
+  {
+    "test": "edit.undo-word-delete",
+    "result": "PASS",
+    "detail": "[ bar baz]"
+  },
+  {
+    "test": "nav.triple-click-selects-line",
+    "result": "PASS",
+    "detail": "Zsecond"
+  },
+  {
+    "test": "nav.fourth-click-places-caret",
+    "result": "PASS",
+    "detail": "hello woQrld"
+  },
+  {
+    "test": "find.incremental-then-next",
+    "result": "PASS",
+    "detail": "alpha beta X gamma ALPHA"
+  },
+  {
+    "test": "find.case-insensitive",
+    "result": "PASS",
+    "detail": "alpha beta alpha gamma X"
+  },
+  {
+    "test": "find.wraps-to-start",
+    "result": "PASS",
+    "detail": "X beta alpha gamma ALPHA"
+  },
+  {
+    "test": "find.shift-enter-previous-wraps",
+    "result": "PASS",
+    "detail": "alpha beta alpha gamma X"
+  },
+  {
+    "test": "find.backspace-edits-query",
+    "result": "PASS",
+    "detail": "alpha Xa alpha gamma ALPHA"
+  },
+  {
+    "test": "find.no-match-keeps-caret",
+    "result": "PASS",
+    "detail": "Xalpha beta alpha gamma ALPHA"
+  },
+  {
+    "test": "find.seed-from-selection-and-f3",
+    "result": "PASS",
+    "detail": "alpha beta Xa gamma ALPHA"
+  },
+  {
+    "test": "find.document-keys-ignored-while-open",
+    "result": "PASS",
+    "detail": "alpha beta alpha X ALPHA"
+  },
+  {
+    "test": "engine.copy-uses-document-eol",
+    "result": "PASS",
+    "detail": "one\\r\\ntwo"
+  },
+  {
+    "test": "engine.paste-normalizes-eol",
+    "result": "PASS",
+    "detail": "xa\\nb\\n"
+  },
+  {
+    "test": "engine.cut",
+    "result": "PASS",
+    "detail": "[] clip=[cut all of this]"
+  },
+  {
+    "test": "engine.undo-paste",
+    "result": "PASS",
+    "detail": "base"
+  },
+  {
+    "test": "engine.line-copy-paste",
+    "result": "PASS",
+    "detail": "one\\none\\ntwo\\n"
+  },
+  {
+    "test": "engine.line-cut-paste",
+    "result": "PASS",
+    "detail": "b\\na\\nc"
+  },
+  {
+    "test": "engine.line-cut-last-line",
+    "result": "PASS",
+    "detail": "a"
+  },
+  {
+    "test": "engine.foreign-text-pastes-at-caret",
+    "result": "PASS",
+    "detail": "xQ\\ny\\n"
+  },
+  {
+    "test": "perf.latency-log-opt-in",
+    "result": "PASS",
+    "detail": "bytes=12 (3 keys x 4)"
+  },
+  {
+    "test": "perf.no-latency-log-by-default",
+    "result": "PASS",
+    "detail": "latency.lat"
+  },
+  {
+    "test": "privacy.no-sockets-during-session",
+    "result": "PASS",
+    "detail": "max sockets seen=0 (socket-table sampling, not packet capture)"
+  },
+  {
+    "test": "editor.exit-code-zero",
+    "result": "PASS",
+    "detail": "exit=0"
+  }
+]

@@ -9,10 +9,18 @@ built from an XAX semantic graph. It is not yet a VS Code replacement. See
 
 ## What works today (Windows x86-64)
 
-- A native window and message loop, rendered with GDI on the CPU; no GPU is required.
+- A native window and message loop, rendered with GDI on the CPU into an off-screen frame; no GPU is required.
 - Open a file from the command line, edit it, and save with **Ctrl+S**. A path that does not exist opens as a new
   file and is created when you save.
 - Typing, Enter, Tab (four spaces), Backspace, Delete, the arrow keys, Home and End, and mouse-wheel scrolling.
+- Ctrl+Left/Right by word, Ctrl+Home/End, PageUp/PageDown; Ctrl+Backspace and Ctrl+Delete delete a word.
+- Selection with Shift plus any of those keys, click, Shift+click, drag, double-click (word) and triple-click (line);
+  **Ctrl+A**.
+- **Ctrl+C**, **Ctrl+X** and **Ctrl+V** through the system clipboard; with nothing selected they copy or cut the
+  whole line, and pasting it inserts it above the caret's line.
+- **Ctrl+F** find: type to search, **Enter**/**F3** next, **Shift+Enter**/**Shift+F3** previous, **Esc** to close.
+- **Ctrl+Z** undo and **Ctrl+Y** / **Ctrl+Shift+Z** redo; typing undoes a word at a time, and undoing back
+  to the saved text marks the file unmodified.
 - Saves are atomic: VSXCode writes `<file>.vsxcode-recovery`, then moves it over the file.
 - Closing with unsaved changes keeps the original file and leaves `<file>.vsxcode-recovery`.
 - CRLF files keep CRLF line endings.
@@ -38,6 +46,7 @@ batch and pinned seed always give the same executable.
 ```powershell
 ./tests/run-tests.ps1            # exit code = number of failures
 ./benchmarks/startup.ps1         # baseline startup and memory
+./benchmarks/keystroke-latency.ps1   # key-to-frame latency, small and 7.2 MB documents
 ```
 
 ## Documents

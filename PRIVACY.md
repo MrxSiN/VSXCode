@@ -11,7 +11,12 @@ Nothing. The executable contains no networking code:
   `GetProcAddress`, so it cannot load a networking library later.
 - It contains no URLs.
 - It writes only the document you opened and that document's `.vsxcode-recovery` file, in the same folder. It keeps
-  no logs, history, caches or settings.
+  no logs, history, caches or settings. The one exception is opt-in: if, and only if, you set the environment
+  variable `VSXCODE_LATENCY_LOG` to a file path, it writes keystroke timings there on exit (numbers only, no text or
+  key identities).
+- It reads the clipboard only when you press Ctrl+V and writes it only when you press Ctrl+C or Ctrl+X. It
+  reads the clipboard's sequence number to recognise a line it copied itself. Undo history
+  lives in memory and is discarded on exit.
 
 ## How this is checked
 

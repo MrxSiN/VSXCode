@@ -9,9 +9,9 @@
     }
   ],
   "systemInterfaces": [
-    { "name": "kernel32.dll", "kind": "OS-supplied", "uses": "VirtualAlloc/VirtualFree, files, command line, FreeConsole, RtlMoveMemory, Sleep, ExitProcess" },
-    { "name": "user32.dll", "kind": "OS-supplied", "uses": "window, messages, title, client rect, DC" },
-    { "name": "gdi32.dll", "kind": "OS-supplied", "uses": "text and rectangle drawing, stock objects" }
+    { "name": "kernel32.dll", "kind": "OS-supplied", "uses": "VirtualAlloc/VirtualFree, files, command line, FreeConsole, RtlMoveMemory, Sleep, ExitProcess, GlobalAlloc/Lock/Unlock/Free and lstrlenA/lstrcpynA for the clipboard, QueryPerformanceCounter/Frequency and GetEnvironmentVariableA for opt-in latency recording" },
+    { "name": "user32.dll", "kind": "OS-supplied", "uses": "window, messages, title, client rect, DC, mouse capture, key state, clipboard" },
+    { "name": "gdi32.dll", "kind": "OS-supplied", "uses": "text and rectangle drawing, stock objects, Consolas font, memory DC and BitBlt" }
   ],
   "buildTools": [
     { "name": "xaxc (XAX Windows seed 0055)", "kind": "toolchain", "shipped": false, "pin": "xax-toolchain.json" },
