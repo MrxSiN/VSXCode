@@ -129,6 +129,20 @@ try {
     [void](Invoke-Session $u3 { param($h) Send-VsxKey $h $VK_END; Send-VsxChars $h ([char] 8); Send-VsxChars $h $CTRL_Z; Send-VsxShiftChar $h 26; Send-VsxChars $h $CTRL_S })
     Check 'engine.undo-backspace-and-shift-redo' ((Get-Text $u3) -ceq 'a') (Get-Text $u3)
 
+    # --- Save point: undo back to the saved text is clean; closing then leaves no recovery file ---------------------
+    $sp = Join-Path $ws 'savepoint.txt'; Set-Text $sp 'abc'
+    $t = @{}
+    [void](Invoke-Session $sp {
+        param($h)
+        Send-VsxChars $h 'x'; Send-VsxChars $h $CTRL_Z; Start-Sleep -Milliseconds 300; $t.undone = Get-VsxTitle $h
+        Send-VsxChars $h $CTRL_Y; Start-Sleep -Milliseconds 300; $t.redone = Get-VsxTitle $h
+        Send-VsxChars $h $CTRL_S; Send-VsxChars $h $CTRL_Z; Start-Sleep -Milliseconds 300; $t.afterSaveUndo = Get-VsxTitle $h
+        Send-VsxChars $h $CTRL_Y; Start-Sleep -Milliseconds 300; $t.afterSaveRedo = Get-VsxTitle $h
+    })
+    Check 'engine.save-point-undo-clean' (($t.undone -eq 'VSXCode') -and ($t.redone -eq 'VSXCode - modified')) "$($t.undone) | $($t.redone)"
+    Check 'engine.save-point-after-save' (($t.afterSaveUndo -eq 'VSXCode - modified') -and ($t.afterSaveRedo -eq 'VSXCode')) "$($t.afterSaveUndo) | $($t.afterSaveRedo)"
+    Check 'engine.save-point-no-recovery' ((Get-Text $sp) -ceq 'xabc' -and -not (Test-Path "$sp.vsxcode-recovery")) (Get-Text $sp)
+
     # --- Selection: Shift+arrows, sticky column, mouse ------------------------------------------------------------
     $s1 = Join-Path $ws 'sel.txt'; Set-Text $s1 'hello world'
     [void](Invoke-Session $s1 { param($h) Send-VsxShiftKey $h $VK_RIGHT 5; Send-VsxChars $h 'X'; Send-VsxChars $h $CTRL_S })
@@ -178,6 +192,24 @@ try {
         Set-Clipboard -Value 'PASTED'
         [void](Invoke-Session $c4 { param($h) Send-VsxChars $h "$CTRL_V$CTRL_Z"; Send-VsxChars $h $CTRL_S })
         Check 'engine.undo-paste' ((Get-Text $c4) -ceq 'base') (Get-Text $c4)
+
+        # Empty selection: copy and cut take the whole line, and pasting it inserts above the caret's line (VS Code).
+        $l1 = Join-Path $ws 'linecopy.txt'; Set-Text $l1 "one`ntwo`n"
+        [void](Invoke-Session $l1 { param($h) Send-VsxKey $h $VK_RIGHT; Send-VsxChars $h $CTRL_C; Send-VsxKey $h $VK_DOWN; Send-VsxChars $h $CTRL_V; Send-VsxChars $h $CTRL_S; Start-Sleep -Milliseconds 200 })
+        Check 'engine.line-copy-paste' (((Get-Text $l1) -ceq "one`none`ntwo`n") -and ((Get-Clipboard -Raw) -ceq "one`n")) (Get-Text $l1).Replace("`n", '\n')
+
+        $l2 = Join-Path $ws 'linecut.txt'; Set-Text $l2 "a`nb`nc"
+        [void](Invoke-Session $l2 { param($h) Send-VsxChars $h $CTRL_X; Send-VsxKey $h $VK_DOWN; Send-VsxChars $h $CTRL_V; Send-VsxChars $h $CTRL_S })
+        Check 'engine.line-cut-paste' ((Get-Text $l2) -ceq "b`na`nc") (Get-Text $l2).Replace("`n", '\n')
+
+        $l3 = Join-Path $ws 'lastcut.txt'; Set-Text $l3 "a`nb"
+        [void](Invoke-Session $l3 { param($h) Send-VsxKey $h $VK_DOWN; Send-VsxChars $h $CTRL_X; Send-VsxChars $h $CTRL_S })
+        Check 'engine.line-cut-last-line' ((Get-Text $l3) -ceq 'a') (Get-Text $l3).Replace("`n", '\n')
+
+        $l4 = Join-Path $ws 'notline.txt'; Set-Text $l4 "xy`n"
+        Set-Clipboard -Value "Q`r`n"
+        [void](Invoke-Session $l4 { param($h) Send-VsxKey $h $VK_RIGHT; Send-VsxChars $h $CTRL_V; Send-VsxChars $h $CTRL_S })
+        Check 'engine.foreign-text-pastes-at-caret' ((Get-Text $l4) -ceq "xQ`ny`n") (Get-Text $l4).Replace("`n", '\n')
     } finally {
         if ($null -ne $savedClip) { Set-Clipboard -Value $savedClip }
     }

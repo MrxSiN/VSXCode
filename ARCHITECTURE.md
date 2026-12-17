@@ -48,7 +48,8 @@ path yet). `@vsxcode_main`:
 | `begin_action`, `log_record`, `edit_insert`, `edit_delete`, `undo`, `redo` | Recorded edits and the undo and redo stacks |
 | `raw_insert`, `raw_delete`, `view_copy`, `touched` | Unrecorded buffer moves and change flags |
 | `delete_selection`, `type_bytes` | Replace the selection with typed or pasted bytes |
-| `copy_sel`, `copy_out`, `count_lf`, `paste` | `CF_TEXT` clipboard: copy in the document's line endings, paste with CRLF folded to LF |
+| `copy_sel`, `copy_out`, `count_lf`, `paste`, `open_clip`, `line_hi` | `CF_TEXT` clipboard: copy in the document's line endings (the whole line when nothing is selected), paste with CRLF folded to LF; `OpenClipboard` is retried for up to about 100 ms |
+| `mark_state` | Modified flag and title from the document state id versus the saved one |
 | `line_start`, `line_end`, `caret_line`, `seek_line` | Line arithmetic over the byte buffer |
 | `save`, `write_recovery`, `write_body`, `write_span` | Atomic save: write the recovery file, then `MoveFileExA(REPLACE_EXISTING, WRITE_THROUGH)` |
 | `sync_title`, `render` | Title state, then a memory-DC frame (background, selection, text, caret) copied with `BitBlt` |
@@ -62,6 +63,7 @@ path yet). `@vsxcode_main`:
 | 96 | 4 | Bytes transferred by `ReadFile`/`WriteFile` |
 | 128 | 4 each | Length, caret, dirty, modified (140), scroll top (144), reveal caret (148), read-only (152), has path (156), path offset (160), shown title (172), wanted title (176), CRLF (180), anchor (184), desired column (188), undo top (192), redo top (196), undo group (200), typing run (204), dragging (208), one-byte scratch (212), line height (216), character width (220) |
 | 224 | 8 | Font handle |
+| 232 | 4 each | Document state id, last issued state id (236), saved state id (240), clipboard sequence number of the last line copy (244) |
 | 256–496 | — | Window class, the four titles, the recovery suffix, `"\r\n"`, four spaces (480), `"Consolas"` (488) |
 | 576 | 60 | `TEXTMETRICA` |
 | 1024 | 2048 | Copy of the command line; the path is a slice of it |
@@ -78,8 +80,11 @@ large-file editing is measured to need it.
 ## Edit history
 
 Every edit goes through `edit_insert` or `edit_delete`, which append a record to the undo stack and clear redo. A
-record is `[group, kind (1 insert, 2 delete), position, length, caret before, anchor before, bytes…, record size]`; the
-trailing size lets the stack be walked from the top. `begin_action` starts a new group for every command except a run
+record is `[group, kind (1 insert, 2 delete), position, length, caret before, anchor before, state before, state after,
+bytes…, record size]`; the trailing size lets the stack be walked from the top. Every edit gives the document a new
+state id; undo and redo restore the record's before or after id, and the document is modified exactly when its id
+differs from the id recorded at the last save. So undoing back to the saved text shows it clean, and closing then
+writes no recovery file. `begin_action` starts a new group for every command except a run
 of typed non-space characters, so one undo removes a typed word. Undo pops every record of the newest group, reverses
 it and moves it to the redo stack; redo does the opposite. When a record would not fit, older history is dropped
 rather than refusing the edit; an edit too large for the undo region is applied without history.
@@ -87,6 +92,5 @@ rather than refusing the edit; an edit too large for the undo region is applied 
 ## Limits of this slice
 
 Text is single-byte (Latin-1 through the ANSI APIs). There is no UTF-8 or UTF-16, IME, bidi, grapheme handling,
-horizontal scrolling, word-wise movement, double-click word selection, or line copy with an empty selection. Undo back
-to the saved state still shows the document as modified (no save point). Pasted text of 1 MiB or more is ignored.
+horizontal scrolling, word-wise movement or double-click word selection. Pasted text of 1 MiB or more is ignored.
 Untitled documents cannot be saved, because there is no Save As dialog. The full list is in [FEATURE_MATRIX.json](FEATURE_MATRIX.json).

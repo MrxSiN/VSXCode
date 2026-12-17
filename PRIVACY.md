@@ -12,7 +12,8 @@ Nothing. The executable contains no networking code:
 - It contains no URLs.
 - It writes only the document you opened and that document's `.vsxcode-recovery` file, in the same folder. It keeps
   no logs, history, caches or settings.
-- It reads the clipboard only when you press Ctrl+V and writes it only when you press Ctrl+C or Ctrl+X. Undo history
+- It reads the clipboard only when you press Ctrl+V and writes it only when you press Ctrl+C or Ctrl+X. It
+  reads the clipboard's sequence number to recognise a line it copied itself. Undo history
   lives in memory and is discarded on exit.
 
 ## How this is checked

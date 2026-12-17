@@ -162,3 +162,34 @@ memory to a foreign call keep to four machine operands ([MrxSiN/XAX#445](https:/
 2. Word-wise movement and selection, PageUp/PageDown, Ctrl+Home/End, double-click word selection.
 3. Per-keystroke latency instrumentation, then a measured decision on a piece tree.
 4. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+
+## 2026-12-18: Save point and line clipboard
+
+Same branch (`text-engine-slice`, PR #2). Closes the first item of the text engine slice's next steps.
+
+### What changed
+
+- Save point: every edit gives the document a new state id, stored in its undo record with the previous one. Undo and
+  redo restore the id, and the document is modified exactly when its id differs from the id at the last save. Undoing
+  to the saved text clears the modified title, and closing then leaves no recovery file.
+- With nothing selected, Ctrl+C and Ctrl+X take the caret's whole line, newline included; cutting the last line also
+  removes the newline before it. Pasting such a line inserts it above the caret's line, as VS Code does. A line copy
+  is recognised by the clipboard sequence number recorded right after copying, so text copied elsewhere pastes at the
+  caret as usual.
+- `OpenClipboard` is retried up to 20 times, 5 ms apart. A test showed it failing intermittently right after a copy;
+  Windows clipboard history (on for this machine) opens the clipboard after every change.
+- 7 new tests.
+
+### Results
+
+| Item | Status | Result |
+|---|---|---|
+| Build | EXECUTED | 20,480 bytes; SHA-256 `2D6777EF0112B5103CE29A9A4B6A13F9F4CA22E90A2EB633A809DDD053A3C7B1`; identical on rebuild |
+| Tests | EXECUTED | 35 passed, 0 failed, on two consecutive runs ([test-results-save-point-line-clipboard.json](evidence/2026-12-18/test-results-save-point-line-clipboard.json)) |
+| Clipboard contention | EXECUTED | Before the retry, `engine.line-copy-paste` and `engine.line-cut-paste` failed once (the paste did nothing); a manual sequence of copy, Down, paste reproduced it once in four runs |
+
+### Next executable steps
+
+1. Word-wise movement and selection, PageUp/PageDown, Ctrl+Home/End, double-click word selection.
+2. Per-keystroke latency instrumentation, then a measured decision on a piece tree.
+3. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.

@@ -87,6 +87,12 @@ end
 define @RtlMoveMemory
 object 6 0xd801666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0d52746c4d6f76654d656d6f7279048c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a012b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 end
+define @Sleep
+object 6 0x9001666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c05536c6565700270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b01ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @GetClipboardSequenceNumber
+object 6 0xa301666f726569676e2d66756e6374696f6e2d76310777696e36342d630a7573657233322e646c6c1a476574436c6970626f61726453657175656e63654e756d62657201ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
 define @GetKeyState
 object 6 0xb401666f726569676e2d66756e6374696f6e2d76310777696e36342d630a7573657233322e646c6c0b4765744b657953746174650270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
 end
@@ -354,14 +360,18 @@ N23 call.foreign entity=@MoveFileExA N22 N21 N11 P9 N19.R1 -> T5,T3,T2
 N24 int.compare N23 N0 -> T6 [2]
 cbr N24 B3(N23.R2,N23.R1,P10) B4(N23.R2,N23.R1,P10)
 B3(P11:T2,P12:T3,P13:T1)
-N25 checked.store.bits.le P0 N7 N0 P11 -> T2 [4,1]
-N26 checked.store.bits.le P0 N8 N9 N25 -> T2 [4,1]
-N27 checked.store.bits.le P0 N6 N1 N26 -> T2 [4,1]
-br B5(N27,P12,P13)
+N25 constant 232 -> T5
+N26 constant 240 -> T5
+N27 checked.load.bits.le P0 N25 P11 -> T5,T2 [4,1]
+N28 checked.store.bits.le P0 N26 N27 N27.R1 -> T2 [4,1]
+N29 checked.store.bits.le P0 N7 N0 N28 -> T2 [4,1]
+N30 checked.store.bits.le P0 N8 N9 N29 -> T2 [4,1]
+N31 checked.store.bits.le P0 N6 N1 N30 -> T2 [4,1]
+br B5(N31,P12,P13)
 B4(P14:T2,P15:T3,P16:T1)
-N28 checked.store.bits.le P0 N8 N10 P14 -> T2 [4,1]
-N29 checked.store.bits.le P0 N6 N1 N28 -> T2 [4,1]
-br B5(N29,P15,P16)
+N32 checked.store.bits.le P0 N8 N10 P14 -> T2 [4,1]
+N33 checked.store.bits.le P0 N6 N1 N32 -> T2 [4,1]
+br B5(N33,P15,P16)
 B5(P17:T2,P18:T3,P19:T1)
 ret P0 P19 P17 P18
 T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
@@ -671,54 +681,68 @@ define @log_record
 (T0,T1,T2,T3,T3,T3)->(T0,T1,T2,T3)
 B0(P0:T0,P1:T1,P2:T2,P3:T3,P4:T3,P5:T3)
 N0 constant 0 -> T3
-N1 constant 28 -> T3
-N2 constant 3145728 -> T3
-N3 constant 8396800 -> T3
-N4 constant 192 -> T3
-N5 constant 196 -> T3
-N6 constant 200 -> T3
-N7 constant 132 -> T3
-N8 constant 184 -> T3
-N9 constant 4 -> T3
-N10 constant 8 -> T3
-N11 constant 12 -> T3
-N12 constant 16 -> T3
-N13 constant 20 -> T3
-N14 constant 24 -> T3
-N15 add.wrap P5 N1 -> T3
-N16 checked.store.bits.le P0 N5 N0 P2 -> T2 [4,1]
-N17 int.compare N15 N2 -> T4 [5]
-cbr N17 B1(N16,P1) B2(N16,P1)
+N1 constant 1 -> T3
+N2 constant 36 -> T3
+N3 constant 232 -> T3
+N4 constant 236 -> T3
+N5 constant 32 -> T3
+N6 constant 3145728 -> T3
+N7 constant 8396800 -> T3
+N8 constant 192 -> T3
+N9 constant 196 -> T3
+N10 constant 200 -> T3
+N11 constant 132 -> T3
+N12 constant 184 -> T3
+N13 constant 4 -> T3
+N14 constant 8 -> T3
+N15 constant 12 -> T3
+N16 constant 16 -> T3
+N17 constant 20 -> T3
+N18 constant 24 -> T3
+N19 constant 28 -> T3
+N20 add.wrap P5 N2 -> T3
+N21 checked.load.bits.le P0 N3 P2 -> T3,T2 [4,1]
+N22 checked.load.bits.le P0 N4 N21.R1 -> T3,T2 [4,1]
+N23 add.wrap N22 N1 -> T3
+N24 checked.store.bits.le P0 N4 N23 N22.R1 -> T2 [4,1]
+N25 checked.store.bits.le P0 N3 N23 N24 -> T2 [4,1]
+N26 checked.store.bits.le P0 N9 N0 N25 -> T2 [4,1]
+N27 int.compare N20 N6 -> T4 [5]
+cbr N27 B1(N26,P1) B2(N26,P1)
 B1(P6:T2,P7:T1)
-N18 checked.store.bits.le P0 N4 N0 P6 -> T2 [4,1]
-ret P0 P7 N18 N0
+N28 checked.store.bits.le P0 N8 N0 P6 -> T2 [4,1]
+ret P0 P7 N28 N0
 B2(P8:T2,P9:T1)
-N19 checked.load.bits.le P0 N4 P8 -> T3,T2 [4,1]
-N20 add.wrap N19 N15 -> T3
-N21 int.compare N20 N2 -> T4 [5]
-cbr N21 B3(N19.R1,N0,P9) B3(N19.R1,N19,P9)
+N29 checked.load.bits.le P0 N8 P8 -> T3,T2 [4,1]
+N30 add.wrap N29 N20 -> T3
+N31 int.compare N30 N6 -> T4 [5]
+cbr N31 B3(N29.R1,N0,P9) B3(N29.R1,N29,P9)
 B3(P10:T2,P11:T3,P12:T1)
-N22 add.wrap N3 P11 -> T3
-N23 checked.load.bits.le P0 N6 P10 -> T3,T2 [4,1]
-N24 checked.load.bits.le P0 N7 N23.R1 -> T3,T2 [4,1]
-N25 checked.load.bits.le P0 N8 N24.R1 -> T3,T2 [4,1]
-N26 checked.store.bits.le P0 N22 N23 N25.R1 -> T2 [4,1]
-N27 add.wrap N22 N9 -> T3
-N28 checked.store.bits.le P0 N27 P3 N26 -> T2 [4,1]
-N29 add.wrap N22 N10 -> T3
-N30 checked.store.bits.le P0 N29 P4 N28 -> T2 [4,1]
-N31 add.wrap N22 N11 -> T3
-N32 checked.store.bits.le P0 N31 P5 N30 -> T2 [4,1]
-N33 add.wrap N22 N12 -> T3
-N34 checked.store.bits.le P0 N33 N24 N32 -> T2 [4,1]
-N35 add.wrap N22 N13 -> T3
-N36 checked.store.bits.le P0 N35 N25 N34 -> T2 [4,1]
-N37 add.wrap N22 N14 -> T3
-N38 add.wrap N37 P5 -> T3
-N39 checked.store.bits.le P0 N38 N15 N36 -> T2 [4,1]
-N40 add.wrap P11 N15 -> T3
-N41 checked.store.bits.le P0 N4 N40 N39 -> T2 [4,1]
-ret P0 P12 N41 N37
+N32 add.wrap N7 P11 -> T3
+N33 checked.load.bits.le P0 N10 P10 -> T3,T2 [4,1]
+N34 checked.load.bits.le P0 N11 N33.R1 -> T3,T2 [4,1]
+N35 checked.load.bits.le P0 N12 N34.R1 -> T3,T2 [4,1]
+N36 checked.store.bits.le P0 N32 N33 N35.R1 -> T2 [4,1]
+N37 add.wrap N32 N13 -> T3
+N38 checked.store.bits.le P0 N37 P3 N36 -> T2 [4,1]
+N39 add.wrap N32 N14 -> T3
+N40 checked.store.bits.le P0 N39 P4 N38 -> T2 [4,1]
+N41 add.wrap N32 N15 -> T3
+N42 checked.store.bits.le P0 N41 P5 N40 -> T2 [4,1]
+N43 add.wrap N32 N16 -> T3
+N44 checked.store.bits.le P0 N43 N34 N42 -> T2 [4,1]
+N45 add.wrap N32 N17 -> T3
+N46 checked.store.bits.le P0 N45 N35 N44 -> T2 [4,1]
+N47 add.wrap N32 N18 -> T3
+N48 checked.store.bits.le P0 N47 N21 N46 -> T2 [4,1]
+N49 add.wrap N32 N19 -> T3
+N50 checked.store.bits.le P0 N49 N23 N48 -> T2 [4,1]
+N51 add.wrap N32 N5 -> T3
+N52 add.wrap N51 P5 -> T3
+N53 checked.store.bits.le P0 N52 N20 N50 -> T2 [4,1]
+N54 add.wrap P11 N20 -> T3
+N55 checked.store.bits.le P0 N8 N54 N53 -> T2 [4,1]
+ret P0 P12 N55 N51
 T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
 T1 form4 04b757b4c1b1b2a4e698d930e34fe6bf434182aa4797cf8504493680eac9ff78
 T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
@@ -842,6 +866,51 @@ T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 T3 bits32
 T4 bits1
 end
+define @mark_state
+(T0,T1,T2)->(T0,T1,T2)
+B0(P0:T0,P1:T1,P2:T2)
+N0 constant 0 -> T3
+N1 constant 1 -> T3
+N2 constant 136 -> T3
+N3 constant 140 -> T3
+N4 constant 176 -> T3
+N5 constant 232 -> T3
+N6 constant 240 -> T3
+N7 constant 272 -> T3
+N8 constant 288 -> T3
+N9 checked.load.bits.le P0 N5 P2 -> T3,T2 [4,1]
+N10 checked.load.bits.le P0 N6 N9.R1 -> T3,T2 [4,1]
+N11 int.compare N9 N10 -> T4 [2]
+cbr N11 B1(N10.R1,N1,N8,P1) B1(N10.R1,N0,N7,P1)
+B1(P3:T2,P4:T3,P5:T3,P6:T1)
+N12 checked.store.bits.le P0 N3 P4 P3 -> T2 [4,1]
+N13 checked.store.bits.le P0 N4 P5 N12 -> T2 [4,1]
+N14 checked.store.bits.le P0 N2 N1 N13 -> T2 [4,1]
+ret P0 P6 N14
+T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
+T1 form4 04b757b4c1b1b2a4e698d930e34fe6bf434182aa4797cf8504493680eac9ff78
+T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T3 bits32
+T4 bits1
+end
+define @line_hi
+(T0,T1,T2,T3)->(T0,T1,T2,T3)
+B0(P0:T0,P1:T1,P2:T2,P3:T3)
+N0 constant 1 -> T3
+N1 constant 128 -> T3
+N2 checked.load.bits.le P0 N1 P2 -> T3,T2 [4,1]
+N3 call.direct entity=@line_end P0 P1 N2.R1 P3 N2 -> T0,T1,T2,T3
+N4 int.compare N3.R3 N2 -> T4 [6]
+N5 add.wrap N3.R3 N0 -> T3
+cbr N4 B1(N3.R2,N3.R3,N3.R1) B1(N3.R2,N5,N3.R1)
+B1(P4:T2,P5:T3,P6:T1)
+ret P0 P6 P4 P5
+T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
+T1 form4 04b757b4c1b1b2a4e698d930e34fe6bf434182aa4797cf8504493680eac9ff78
+T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T3 bits32
+T4 bits1
+end
 define @undo
 (T0,T1,T2)->(T0,T1,T2)
 B0(P0:T0,P1:T1,P2:T2)
@@ -853,76 +922,83 @@ N4 constant 12 -> T3
 N5 constant 16 -> T3
 N6 constant 20 -> T3
 N7 constant 24 -> T3
-N8 constant 8396800 -> T3
-N9 constant 11542528 -> T3
-N10 constant 2097152 -> T3
-N11 constant 192 -> T3
-N12 constant 196 -> T3
-N13 constant 204 -> T3
-N14 checked.store.bits.le P0 N13 N0 P2 -> T2 [4,1]
-N15 checked.load.bits.le P0 N11 N14 -> T3,T2 [4,1]
-N16 int.compare N15 N0 -> T4 [1]
-cbr N16 B11(N15.R1,P1) B1(N15.R1,N15,P1)
+N8 constant 28 -> T3
+N9 constant 32 -> T3
+N10 constant 232 -> T3
+N11 constant 8396800 -> T3
+N12 constant 11542528 -> T3
+N13 constant 2097152 -> T3
+N14 constant 192 -> T3
+N15 constant 196 -> T3
+N16 constant 204 -> T3
+N17 checked.store.bits.le P0 N16 N0 P2 -> T2 [4,1]
+N18 checked.load.bits.le P0 N14 N17 -> T3,T2 [4,1]
+N19 int.compare N18 N0 -> T4 [1]
+cbr N19 B11(N18.R1,P1) B1(N18.R1,N18,P1)
 B1(P3:T2,P4:T3,P5:T1)
-N17 add.wrap N8 P4 -> T3
-N18 sub.wrap N17 N2 -> T3
-N19 checked.load.bits.le P0 N18 P3 -> T3,T2 [4,1]
-N20 sub.wrap N17 N19 -> T3
-N21 checked.load.bits.le P0 N20 N19.R1 -> T3,T2 [4,1]
-br B2(N21.R1,P4,P5)
+N20 add.wrap N11 P4 -> T3
+N21 sub.wrap N20 N2 -> T3
+N22 checked.load.bits.le P0 N21 P3 -> T3,T2 [4,1]
+N23 sub.wrap N20 N22 -> T3
+N24 checked.load.bits.le P0 N23 N22.R1 -> T3,T2 [4,1]
+br B2(N24.R1,P4,P5)
 B2(P6:T2,P7:T3,P8:T1)
-N22 add.wrap N8 P7 -> T3
-N23 sub.wrap N22 N2 -> T3
-N24 checked.load.bits.le P0 N23 P6 -> T3,T2 [4,1]
-N25 sub.wrap N22 N24 -> T3
-N26 checked.load.bits.le P0 N25 N24.R1 -> T3,T2 [4,1]
-N27 int.compare N26 N21 -> T4 [1]
-cbr N27 B3(N26.R1,P7,N25,N24,P8) B10(N26.R1,P7,P8)
+N25 add.wrap N11 P7 -> T3
+N26 sub.wrap N25 N2 -> T3
+N27 checked.load.bits.le P0 N26 P6 -> T3,T2 [4,1]
+N28 sub.wrap N25 N27 -> T3
+N29 checked.load.bits.le P0 N28 N27.R1 -> T3,T2 [4,1]
+N30 int.compare N29 N24 -> T4 [1]
+cbr N30 B3(N29.R1,P7,N28,N27,P8) B10(N29.R1,P7,P8)
 B3(P9:T2,P10:T3,P11:T3,P12:T3,P13:T1)
-N28 add.wrap P11 N2 -> T3
-N29 checked.load.bits.le P0 N28 P9 -> T3,T2 [4,1]
-N30 add.wrap P11 N3 -> T3
-N31 checked.load.bits.le P0 N30 N29.R1 -> T3,T2 [4,1]
-N32 add.wrap P11 N4 -> T3
-N33 checked.load.bits.le P0 N32 N31.R1 -> T3,T2 [4,1]
-N34 add.wrap P11 N5 -> T3
-N35 checked.load.bits.le P0 N34 N33.R1 -> T3,T2 [4,1]
-N36 add.wrap P11 N6 -> T3
-N37 checked.load.bits.le P0 N36 N35.R1 -> T3,T2 [4,1]
-N38 add.wrap P11 N7 -> T3
-N39 int.compare N29 N1 -> T4 [1]
-cbr N39 B4(N37.R1,P13) B5(N37.R1,P13)
+N31 add.wrap P11 N2 -> T3
+N32 checked.load.bits.le P0 N31 P9 -> T3,T2 [4,1]
+N33 add.wrap P11 N3 -> T3
+N34 checked.load.bits.le P0 N33 N32.R1 -> T3,T2 [4,1]
+N35 add.wrap P11 N4 -> T3
+N36 checked.load.bits.le P0 N35 N34.R1 -> T3,T2 [4,1]
+N37 add.wrap P11 N5 -> T3
+N38 checked.load.bits.le P0 N37 N36.R1 -> T3,T2 [4,1]
+N39 add.wrap P11 N6 -> T3
+N40 checked.load.bits.le P0 N39 N38.R1 -> T3,T2 [4,1]
+N41 add.wrap P11 N9 -> T3
+N42 add.wrap P11 N7 -> T3
+N43 checked.load.bits.le P0 N42 N40.R1 -> T3,T2 [4,1]
+N44 int.compare N32 N1 -> T4 [1]
+cbr N44 B4(N43.R1,P13) B5(N43.R1,P13)
 B4(P14:T2,P15:T1)
-N40 call.direct entity=@raw_delete P0 P15 P14 N31 N33 -> T0,T1,T2
-br B6(N40.R2,N40.R1)
+N45 call.direct entity=@raw_delete P0 P15 P14 N34 N36 -> T0,T1,T2
+br B6(N45.R2,N45.R1)
 B5(P16:T2,P17:T1)
-N41 call.direct entity=@raw_insert P0 P17 P16 N31 N38 N33 -> T0,T1,T2
-br B6(N41.R2,N41.R1)
+N46 call.direct entity=@raw_insert P0 P17 P16 N34 N41 N36 -> T0,T1,T2
+br B6(N46.R2,N46.R1)
 B6(P18:T2,P19:T1)
-N42 checked.load.bits.le P0 N12 P18 -> T3,T2 [4,1]
-N43 add.wrap N42 P12 -> T3
-N44 int.compare N43 N10 -> T4 [4]
-cbr N44 B7(N42.R1,N42,P19) B8(N42.R1,P19)
+N47 checked.load.bits.le P0 N15 P18 -> T3,T2 [4,1]
+N48 add.wrap N47 P12 -> T3
+N49 int.compare N48 N13 -> T4 [4]
+cbr N49 B7(N47.R1,N47,P19) B8(N47.R1,P19)
 B7(P20:T2,P21:T3,P22:T1)
-N45 add.wrap N9 P21 -> T3
-N46 call.direct entity=@view_copy P0 P22 P20 N45 P11 P12 -> T0,T1,T2
-N47 add.wrap P21 P12 -> T3
-N48 checked.store.bits.le P0 N12 N47 N46.R2 -> T2 [4,1]
-br B9(N48,N46.R1)
+N50 add.wrap N12 P21 -> T3
+N51 call.direct entity=@view_copy P0 P22 P20 N50 P11 P12 -> T0,T1,T2
+N52 add.wrap P21 P12 -> T3
+N53 checked.store.bits.le P0 N15 N52 N51.R2 -> T2 [4,1]
+br B9(N53,N51.R1)
 B8(P23:T2,P24:T1)
-N49 checked.store.bits.le P0 N12 N0 P23 -> T2 [4,1]
-br B9(N49,P24)
+N54 checked.store.bits.le P0 N15 N0 P23 -> T2 [4,1]
+br B9(N54,P24)
 B9(P25:T2,P26:T1)
-N50 sub.wrap P10 P12 -> T3
-N51 checked.store.bits.le P0 N11 N50 P25 -> T2 [4,1]
-N52 call.direct entity=@set_sel P0 P26 N51 N35 N37 N0 -> T0,T1,T2
-N53 call.direct entity=@touched P0 N52.R1 N52.R2 -> T0,T1,T2
-N54 int.compare N50 N0 -> T4 [2]
-cbr N54 B2(N53.R2,N50,N53.R1) B11(N53.R2,N53.R1)
+N55 sub.wrap P10 P12 -> T3
+N56 checked.store.bits.le P0 N10 N43 P25 -> T2 [4,1]
+N57 checked.store.bits.le P0 N14 N55 N56 -> T2 [4,1]
+N58 call.direct entity=@set_sel P0 P26 N57 N38 N40 N0 -> T0,T1,T2
+N59 call.direct entity=@touched P0 N58.R1 N58.R2 -> T0,T1,T2
+N60 int.compare N55 N0 -> T4 [2]
+cbr N60 B2(N59.R2,N55,N59.R1) B11(N59.R2,N59.R1)
 B10(P27:T2,P28:T3,P29:T1)
 br B11(P27,P29)
 B11(P30:T2,P31:T1)
-ret P0 P31 P30
+N61 call.direct entity=@mark_state P0 P31 P30 -> T0,T1,T2
+ret P0 N61.R1 N61.R2
 T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
 T1 form4 04b757b4c1b1b2a4e698d930e34fe6bf434182aa4797cf8504493680eac9ff78
 T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
@@ -938,73 +1014,80 @@ N2 constant 4 -> T3
 N3 constant 8 -> T3
 N4 constant 12 -> T3
 N5 constant 24 -> T3
-N6 constant 8396800 -> T3
-N7 constant 3145728 -> T3
-N8 constant 11542528 -> T3
-N9 constant 192 -> T3
-N10 constant 196 -> T3
-N11 constant 204 -> T3
-N12 checked.store.bits.le P0 N11 N0 P2 -> T2 [4,1]
-N13 checked.load.bits.le P0 N10 N12 -> T3,T2 [4,1]
-N14 int.compare N13 N0 -> T4 [1]
-cbr N14 B11(N13.R1,P1) B1(N13.R1,N13,P1)
+N6 constant 28 -> T3
+N7 constant 32 -> T3
+N8 constant 232 -> T3
+N9 constant 8396800 -> T3
+N10 constant 3145728 -> T3
+N11 constant 11542528 -> T3
+N12 constant 192 -> T3
+N13 constant 196 -> T3
+N14 constant 204 -> T3
+N15 checked.store.bits.le P0 N14 N0 P2 -> T2 [4,1]
+N16 checked.load.bits.le P0 N13 N15 -> T3,T2 [4,1]
+N17 int.compare N16 N0 -> T4 [1]
+cbr N17 B11(N16.R1,P1) B1(N16.R1,N16,P1)
 B1(P3:T2,P4:T3,P5:T1)
-N15 add.wrap N8 P4 -> T3
-N16 sub.wrap N15 N2 -> T3
-N17 checked.load.bits.le P0 N16 P3 -> T3,T2 [4,1]
-N18 sub.wrap N15 N17 -> T3
-N19 checked.load.bits.le P0 N18 N17.R1 -> T3,T2 [4,1]
-br B2(N19.R1,P4,P5)
+N18 add.wrap N11 P4 -> T3
+N19 sub.wrap N18 N2 -> T3
+N20 checked.load.bits.le P0 N19 P3 -> T3,T2 [4,1]
+N21 sub.wrap N18 N20 -> T3
+N22 checked.load.bits.le P0 N21 N20.R1 -> T3,T2 [4,1]
+br B2(N22.R1,P4,P5)
 B2(P6:T2,P7:T3,P8:T1)
-N20 add.wrap N8 P7 -> T3
-N21 sub.wrap N20 N2 -> T3
-N22 checked.load.bits.le P0 N21 P6 -> T3,T2 [4,1]
-N23 sub.wrap N20 N22 -> T3
-N24 checked.load.bits.le P0 N23 N22.R1 -> T3,T2 [4,1]
-N25 int.compare N24 N19 -> T4 [1]
-cbr N25 B3(N24.R1,P7,N23,N22,P8) B10(N24.R1,P7,P8)
+N23 add.wrap N11 P7 -> T3
+N24 sub.wrap N23 N2 -> T3
+N25 checked.load.bits.le P0 N24 P6 -> T3,T2 [4,1]
+N26 sub.wrap N23 N25 -> T3
+N27 checked.load.bits.le P0 N26 N25.R1 -> T3,T2 [4,1]
+N28 int.compare N27 N22 -> T4 [1]
+cbr N28 B3(N27.R1,P7,N26,N25,P8) B10(N27.R1,P7,P8)
 B3(P9:T2,P10:T3,P11:T3,P12:T3,P13:T1)
-N26 add.wrap P11 N2 -> T3
-N27 checked.load.bits.le P0 N26 P9 -> T3,T2 [4,1]
-N28 add.wrap P11 N3 -> T3
-N29 checked.load.bits.le P0 N28 N27.R1 -> T3,T2 [4,1]
-N30 add.wrap P11 N4 -> T3
-N31 checked.load.bits.le P0 N30 N29.R1 -> T3,T2 [4,1]
-N32 add.wrap P11 N5 -> T3
-N33 int.compare N27 N1 -> T4 [1]
-cbr N33 B4(N31.R1,P13) B5(N31.R1,P13)
+N29 add.wrap P11 N2 -> T3
+N30 checked.load.bits.le P0 N29 P9 -> T3,T2 [4,1]
+N31 add.wrap P11 N3 -> T3
+N32 checked.load.bits.le P0 N31 N30.R1 -> T3,T2 [4,1]
+N33 add.wrap P11 N4 -> T3
+N34 checked.load.bits.le P0 N33 N32.R1 -> T3,T2 [4,1]
+N35 add.wrap P11 N7 -> T3
+N36 add.wrap P11 N6 -> T3
+N37 checked.load.bits.le P0 N36 N34.R1 -> T3,T2 [4,1]
+N38 int.compare N30 N1 -> T4 [1]
+cbr N38 B4(N37.R1,P13) B5(N37.R1,P13)
 B4(P14:T2,P15:T1)
-N34 call.direct entity=@raw_insert P0 P15 P14 N29 N32 N31 -> T0,T1,T2
-N35 add.wrap N29 N31 -> T3
-br B6(N34.R2,N35,N34.R1)
+N39 call.direct entity=@raw_insert P0 P15 P14 N32 N35 N34 -> T0,T1,T2
+N40 add.wrap N32 N34 -> T3
+br B6(N39.R2,N40,N39.R1)
 B5(P16:T2,P17:T1)
-N36 call.direct entity=@raw_delete P0 P17 P16 N29 N31 -> T0,T1,T2
-br B6(N36.R2,N29,N36.R1)
+N41 call.direct entity=@raw_delete P0 P17 P16 N32 N34 -> T0,T1,T2
+br B6(N41.R2,N32,N41.R1)
 B6(P18:T2,P19:T3,P20:T1)
-N37 checked.load.bits.le P0 N9 P18 -> T3,T2 [4,1]
-N38 add.wrap N37 P12 -> T3
-N39 int.compare N38 N7 -> T4 [4]
-cbr N39 B7(N37.R1,N37,P20) B8(N37.R1,P20)
+N42 checked.load.bits.le P0 N12 P18 -> T3,T2 [4,1]
+N43 add.wrap N42 P12 -> T3
+N44 int.compare N43 N10 -> T4 [4]
+cbr N44 B7(N42.R1,N42,P20) B8(N42.R1,P20)
 B7(P21:T2,P22:T3,P23:T1)
-N40 add.wrap N6 P22 -> T3
-N41 call.direct entity=@view_copy P0 P23 P21 N40 P11 P12 -> T0,T1,T2
-N42 add.wrap P22 P12 -> T3
-N43 checked.store.bits.le P0 N9 N42 N41.R2 -> T2 [4,1]
-br B9(N43,N41.R1)
+N45 add.wrap N9 P22 -> T3
+N46 call.direct entity=@view_copy P0 P23 P21 N45 P11 P12 -> T0,T1,T2
+N47 add.wrap P22 P12 -> T3
+N48 checked.store.bits.le P0 N12 N47 N46.R2 -> T2 [4,1]
+br B9(N48,N46.R1)
 B8(P24:T2,P25:T1)
-N44 checked.store.bits.le P0 N9 N0 P24 -> T2 [4,1]
-br B9(N44,P25)
+N49 checked.store.bits.le P0 N12 N0 P24 -> T2 [4,1]
+br B9(N49,P25)
 B9(P26:T2,P27:T1)
-N45 sub.wrap P10 P12 -> T3
-N46 checked.store.bits.le P0 N10 N45 P26 -> T2 [4,1]
-N47 call.direct entity=@set_sel P0 P27 N46 P19 P19 N0 -> T0,T1,T2
-N48 call.direct entity=@touched P0 N47.R1 N47.R2 -> T0,T1,T2
-N49 int.compare N45 N0 -> T4 [2]
-cbr N49 B2(N48.R2,N45,N48.R1) B11(N48.R2,N48.R1)
+N50 sub.wrap P10 P12 -> T3
+N51 checked.store.bits.le P0 N8 N37 P26 -> T2 [4,1]
+N52 checked.store.bits.le P0 N13 N50 N51 -> T2 [4,1]
+N53 call.direct entity=@set_sel P0 P27 N52 P19 P19 N0 -> T0,T1,T2
+N54 call.direct entity=@touched P0 N53.R1 N53.R2 -> T0,T1,T2
+N55 int.compare N50 N0 -> T4 [2]
+cbr N55 B2(N54.R2,N50,N54.R1) B11(N54.R2,N54.R1)
 B10(P28:T2,P29:T3,P30:T1)
 br B11(P28,P30)
 B11(P31:T2,P32:T1)
-ret P0 P32 P31
+N56 call.direct entity=@mark_state P0 P32 P31 -> T0,T1,T2
+ret P0 N56.R1 N56.R2
 T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
 T1 form4 04b757b4c1b1b2a4e698d930e34fe6bf434182aa4797cf8504493680eac9ff78
 T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
@@ -1058,6 +1141,34 @@ T3 bits32
 T4 bits8
 T5 bits1
 end
+define @open_clip
+(T0,T1)->(T0,T2)
+B0(P0:T0,P1:T1)
+N0 constant 0 -> T2
+N1 constant 1 -> T2
+N2 constant 20 -> T2
+N3 constant 5 -> T2
+br B1(P0,N0)
+B1(P2:T0,P3:T2)
+N4 call.foreign entity=@OpenClipboard P1 P2 -> T2,T0
+N5 int.compare N4 N0 -> T3 [2]
+cbr N5 B4(N4.R1) B2(N4.R1,P3)
+B2(P4:T0,P5:T2)
+N6 add.wrap P5 N1 -> T2
+N7 int.compare N6 N2 -> T3 [6]
+cbr N7 B5(P4) B3(P4,N6)
+B3(P6:T0,P7:T2)
+N8 call.foreign entity=@Sleep N3 P6 -> T0
+br B1(N8,P7)
+B4(P8:T0)
+ret P8 N1
+B5(P9:T0)
+ret P9 N0
+T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+T1 bits64
+T2 bits32
+T3 bits1
+end
 define @copy_sel
 (T0,T1,T2,T3,T4)->(T0,T1,T2,T3)
 B0(P0:T0,P1:T1,P2:T2,P3:T3,P4:T4)
@@ -1072,60 +1183,71 @@ N7 constant 66 -> T5
 N8 call.direct entity=@sel_lo P0 P1 P2 -> T0,T1,T2,T5
 N9 call.direct entity=@sel_hi P0 N8.R1 N8.R2 -> T0,T1,T2,T5
 N10 int.compare N8.R3 N9.R3 -> T6 [1]
-cbr N10 B11(N9.R2,N9.R1,P3) B1(N9.R2,N9.R1,P3)
+N11 constant 132 -> T5
+N12 constant 244 -> T5
+cbr N10 B1(N9.R2,N9.R1,P3) B2(N9.R2,N8.R3,N9.R3,N0,N9.R1,P3)
 B1(P5:T2,P6:T1,P7:T3)
-N11 checked.load.bits.le P0 N4 P5 -> T5,T2 [4,1]
-N12 call.direct entity=@count_lf P0 P6 N11.R1 N8.R3 N9.R3 -> T0,T1,T2,T5
-N13 sub.wrap N9.R3 N8.R3 -> T5
-N14 int.compare N11 N0 -> T6 [2]
-cbr N14 B2(N12.R2,N12.R3,N12.R1,P7) B2(N12.R2,N0,N12.R1,P7)
-B2(P8:T2,P9:T5,P10:T1,P11:T3)
-N15 add.wrap N13 P9 -> T5
-N16 add.wrap N15 N2 -> T5
-N17 int.zero.extend N16 -> T4
-N18 call.foreign entity=@OpenClipboard P4 P11 -> T5,T3
-N19 int.compare N18 N0 -> T6 [2]
-cbr N19 B3(P8,P10,N18.R1) B11(P8,P10,N18.R1)
-B3(P12:T2,P13:T1,P14:T3)
-N20 call.foreign entity=@EmptyClipboard P14 -> T5,T3
-N21 call.foreign entity=@GlobalAlloc N7 N17 N20.R1 -> T4,T3
-N22 int.compare N21 N1 -> T6 [2]
-cbr N22 B4(P12,P13,N21.R1) B10(P12,P13,N21.R1)
-B4(P15:T2,P16:T1,P17:T3)
-N23 call.foreign entity=@GlobalLock N21 P17 -> T4,T3
-cbr N14 B6(P15,N8.R3,N23,P16,N23.R1) B5(P15,P16,N23.R1)
-B5(P18:T2,P19:T1,P20:T3)
-N24 call.direct entity=@copy_out P0 P19 P18 N23 N8.R3 N13 -> T0,T1,T2
-br B8(N24.R2,N24.R1,P20)
-B6(P21:T2,P22:T5,P23:T4,P24:T1,P25:T3)
-N25 call.direct entity=@line_end P0 P24 P21 P22 N9.R3 -> T0,T1,T2,T5
-N26 sub.wrap N25.R3 P22 -> T5
-N27 call.direct entity=@copy_out P0 N25.R1 N25.R2 P23 P22 N26 -> T0,T1,T2
-N28 int.zero.extend N26 -> T4
-N29 add.wrap P23 N28 -> T4
-N30 int.compare N25.R3 N9.R3 -> T6 [6]
-cbr N30 B8(N27.R2,N27.R1,P25) B7(N27.R2,N29,N27.R1,P25)
-B7(P26:T2,P27:T4,P28:T1,P29:T3)
-N31 pointer.address P0 -> T4 [1]
-N32 add.wrap N31 N5 -> T4
-N33 constant 2 -> T4
-N34 call.foreign entity=@RtlMoveMemory P27 N32 N33 P26 -> T2
-N35 add.wrap P27 N33 -> T4
-N36 add.wrap N25.R3 N2 -> T5
-br B6(N34,N36,N35,P28,P29)
-B8(P30:T2,P31:T1,P32:T3)
-N37 call.foreign entity=@GlobalUnlock N21 P32 -> T5,T3
-N38 call.foreign entity=@SetClipboardData N6 N21 N37.R1 -> T4,T3
-N39 int.compare N38 N1 -> T6 [2]
-cbr N39 B10(P30,P31,N38.R1) B9(P30,P31,N38.R1)
-B9(P33:T2,P34:T1,P35:T3)
-N40 call.foreign entity=@GlobalFree N21 P35 -> T4,T3
-br B10(P33,P34,N40.R1)
-B10(P36:T2,P37:T1,P38:T3)
-N41 call.foreign entity=@CloseClipboard P38 -> T5,T3
-br B11(P36,P37,N41.R1)
-B11(P39:T2,P40:T1,P41:T3)
-ret P0 P40 P39 P41
+N13 checked.load.bits.le P0 N11 P5 -> T5,T2 [4,1]
+N14 call.direct entity=@line_start P0 P6 N13.R1 N13 -> T0,T1,T2,T5
+N15 call.direct entity=@line_hi P0 N14.R1 N14.R2 N13 -> T0,T1,T2,T5
+N16 int.compare N14.R3 N15.R3 -> T6 [3]
+cbr N16 B2(N15.R2,N14.R3,N15.R3,N2,N15.R1,P7) B12(N15.R2,N15.R1,P7)
+B2(P8:T2,P9:T5,P10:T5,P11:T5,P12:T1,P13:T3)
+N17 checked.load.bits.le P0 N4 P8 -> T5,T2 [4,1]
+N18 call.direct entity=@count_lf P0 P12 N17.R1 P9 P10 -> T0,T1,T2,T5
+N19 sub.wrap P10 P9 -> T5
+N20 int.compare N17 N0 -> T6 [2]
+cbr N20 B3(N18.R2,N18.R3,N18.R1,P13) B3(N18.R2,N0,N18.R1,P13)
+B3(P14:T2,P15:T5,P16:T1,P17:T3)
+N21 add.wrap N19 P15 -> T5
+N22 add.wrap N21 N2 -> T5
+N23 int.zero.extend N22 -> T4
+N24 call.direct entity=@open_clip P17 P4 -> T3,T5
+N25 int.compare N24.R1 N0 -> T6 [2]
+cbr N25 B4(P14,P16,N24) B12(P14,P16,N24)
+B4(P18:T2,P19:T1,P20:T3)
+N26 call.foreign entity=@EmptyClipboard P20 -> T5,T3
+N27 call.foreign entity=@GlobalAlloc N7 N23 N26.R1 -> T4,T3
+N28 int.compare N27 N1 -> T6 [2]
+cbr N28 B5(P18,P19,N27.R1) B11(P18,P19,N27.R1)
+B5(P21:T2,P22:T1,P23:T3)
+N29 call.foreign entity=@GlobalLock N27 P23 -> T4,T3
+cbr N20 B7(P21,P9,N29,P22,N29.R1) B6(P21,P22,N29.R1)
+B6(P24:T2,P25:T1,P26:T3)
+N30 call.direct entity=@copy_out P0 P25 P24 N29 P9 N19 -> T0,T1,T2
+br B9(N30.R2,N30.R1,P26)
+B7(P27:T2,P28:T5,P29:T4,P30:T1,P31:T3)
+N31 call.direct entity=@line_end P0 P30 P27 P28 P10 -> T0,T1,T2,T5
+N32 sub.wrap N31.R3 P28 -> T5
+N33 call.direct entity=@copy_out P0 N31.R1 N31.R2 P29 P28 N32 -> T0,T1,T2
+N34 int.zero.extend N32 -> T4
+N35 add.wrap P29 N34 -> T4
+N36 int.compare N31.R3 P10 -> T6 [6]
+cbr N36 B9(N33.R2,N33.R1,P31) B8(N33.R2,N35,N33.R1,P31)
+B8(P32:T2,P33:T4,P34:T1,P35:T3)
+N37 pointer.address P0 -> T4 [1]
+N38 add.wrap N37 N5 -> T4
+N39 constant 2 -> T4
+N40 call.foreign entity=@RtlMoveMemory P33 N38 N39 P32 -> T2
+N41 add.wrap P33 N39 -> T4
+N42 add.wrap N31.R3 N2 -> T5
+br B7(N40,N42,N41,P34,P35)
+B9(P36:T2,P37:T1,P38:T3)
+N43 call.foreign entity=@GlobalUnlock N27 P38 -> T5,T3
+N44 call.foreign entity=@SetClipboardData N6 N27 N43.R1 -> T4,T3
+N45 int.compare N44 N1 -> T6 [2]
+cbr N45 B11(P36,P37,N44.R1) B10(P36,P37,N44.R1)
+B10(P39:T2,P40:T1,P41:T3)
+N46 call.foreign entity=@GlobalFree N27 P41 -> T4,T3
+br B11(P39,P40,N46.R1)
+B11(P42:T2,P43:T1,P44:T3)
+N47 call.foreign entity=@CloseClipboard P44 -> T5,T3
+N48 call.foreign entity=@GetClipboardSequenceNumber N47.R1 -> T5,T3
+N49 mul.wrap N48 P11 -> T5
+N50 checked.store.bits.le P0 N12 N49 P42 -> T2 [4,1]
+br B12(N50,P43,N48.R1)
+B12(P45:T2,P46:T1,P47:T3)
+ret P0 P46 P45 P47
 T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
 T1 form4 04b757b4c1b1b2a4e698d930e34fe6bf434182aa4797cf8504493680eac9ff78
 T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
@@ -1144,9 +1266,9 @@ N3 constant 1 -> T5
 N4 constant 13639680 -> T5
 N5 constant 13639680 -> T4
 N6 constant 1048576 -> T5
-N7 call.foreign entity=@OpenClipboard P4 P3 -> T5,T3
-N8 int.compare N7 N0 -> T6 [2]
-cbr N8 B1(P2,P1,N7.R1) B8(P2,P1,N7.R1)
+N7 call.direct entity=@open_clip P3 P4 -> T3,T5
+N8 int.compare N7.R1 N0 -> T6 [2]
+cbr N8 B1(P2,P1,N7) B11(P2,P1,N7)
 B1(P5:T2,P6:T1,P7:T3)
 N9 call.foreign entity=@GetClipboardData N3 P7 -> T4,T3
 N10 int.compare N9 N1 -> T6 [2]
@@ -1171,14 +1293,43 @@ br B6(P17,P18,P19,N19.R1)
 B6(P21:T2,P22:T5,P23:T1,P24:T3)
 N20 call.foreign entity=@CloseClipboard P24 -> T5,T3
 N21 int.compare P22 N0 -> T6 [2]
-cbr N21 B7(P21,P22,P23,N20.R1) B8(P21,P23,N20.R1)
+cbr N21 B7(P21,P22,P23,N20.R1) B11(P21,P23,N20.R1)
 B7(P25:T2,P26:T5,P27:T1,P28:T3)
 N22 call.direct entity=@normalize_eol P0 P27 P25 N4 P26 -> T0,T1,T2,T5
 N23 call.direct entity=@begin_action P0 N22.R1 N22.R2 N0 -> T0,T1,T2
-N24 call.direct entity=@type_bytes P0 N23.R1 N23.R2 N4 N22.R3 -> T0,T1,T2
-br B8(N24.R2,N24.R1,P28)
+N24 constant 244 -> T5
+N25 checked.load.bits.le P0 N24 N23.R2 -> T5,T2 [4,1]
+N26 call.foreign entity=@GetClipboardSequenceNumber P28 -> T5,T3
+N27 call.direct entity=@sel_lo P0 N23.R1 N25.R1 -> T0,T1,T2,T5
+N28 call.direct entity=@sel_hi P0 N27.R1 N27.R2 -> T0,T1,T2,T5
+N29 add.wrap N4 N22.R3 -> T5
+N30 sub.wrap N29 N2 -> T5
+N31 checked.load.bits.le P0 N30 N28.R2 -> T7,T2 [1,1]
+N32 constant 10 -> T7
+N33 int.compare N31 N32 -> T6 [1]
+N34 int.compare N26 N25 -> T6 [1]
+N35 int.compare N25 N0 -> T6 [2]
+N36 int.compare N27.R3 N28.R3 -> T6 [1]
+N37 bit.and N34 N35 -> T6
+N38 bit.and N37 N36 -> T6
+N39 bit.and N38 N33 -> T6
+cbr N39 B9(N31.R1,N28.R1,N26.R1) B8(N31.R1,N28.R1,N26.R1)
 B8(P29:T2,P30:T1,P31:T3)
-ret P0 P30 P29 P31
+N40 call.direct entity=@type_bytes P0 P30 P29 N4 N22.R3 -> T0,T1,T2
+br B11(N40.R2,N40.R1,P31)
+B9(P32:T2,P33:T1,P34:T3)
+N41 constant 132 -> T5
+N42 checked.load.bits.le P0 N41 P32 -> T5,T2 [4,1]
+N43 call.direct entity=@line_start P0 P33 N42.R1 N42 -> T0,T1,T2,T5
+N44 call.direct entity=@edit_insert P0 N43.R1 N43.R2 N43.R3 N4 N22.R3 -> T0,T1,T2,T5
+N45 int.compare N44.R3 N0 -> T6 [2]
+N46 add.wrap N42 N22.R3 -> T5
+cbr N45 B10(N44.R2,N44.R1,P34) B11(N44.R2,N44.R1,P34)
+B10(P35:T2,P36:T1,P37:T3)
+N47 call.direct entity=@set_sel P0 P36 P35 N46 N46 N0 -> T0,T1,T2
+br B11(N47.R2,N47.R1,P37)
+B11(P38:T2,P39:T1,P40:T3)
+ret P0 P39 P38 P40
 T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
 T1 form4 04b757b4c1b1b2a4e698d930e34fe6bf434182aa4797cf8504493680eac9ff78
 T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
@@ -1186,6 +1337,7 @@ T3 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
 T4 bits64
 T5 bits32
 T6 bits1
+T7 bits8
 end
 define @on_char
 (T0,T1,T2,T3,T4,T5,T5)->(T0,T1,T2,T3)
@@ -1217,24 +1369,24 @@ cbr N22 B1(P2,P1,P3) B2(P2,P1,P3)
 B1(P7:T2,P8:T1,P9:T3)
 N23 pointer.address P0 -> T4 [1]
 N24 call.direct entity=@save P0 P8 P7 P9 N23 -> T0,T1,T2,T3
-br B25(N24.R2,N24.R1,N24.R3)
+br B29(N24.R2,N24.R1,N24.R3)
 B2(P10:T2,P11:T1,P12:T3)
 N25 int.compare P5 N9 -> T7 [1]
 cbr N25 B3(P10,P11,P12) B4(P10,P11,P12)
 B3(P13:T2,P14:T1,P15:T3)
 N26 call.direct entity=@copy_sel P0 P14 P13 P15 P4 -> T0,T1,T2,T3
-br B25(N26.R2,N26.R1,N26.R3)
+br B29(N26.R2,N26.R1,N26.R3)
 B4(P16:T2,P17:T1,P18:T3)
 N27 int.compare P5 N8 -> T7 [1]
 cbr N27 B5(P16,P17,P18) B6(P16,P17,P18)
 B5(P19:T2,P20:T1,P21:T3)
 N28 checked.load.bits.le P0 N5 P19 -> T5,T2 [4,1]
 N29 call.direct entity=@set_sel P0 P20 N28.R1 N28 N0 N0 -> T0,T1,T2
-br B25(N29.R2,N29.R1,P21)
+br B29(N29.R2,N29.R1,P21)
 B6(P22:T2,P23:T1,P24:T3)
 N30 checked.load.bits.le P0 N3 P22 -> T5,T2 [4,1]
 N31 int.compare N30 N0 -> T7 [2]
-cbr N31 B25(N30.R1,P23,P24) B7(N30.R1,P23,P24)
+cbr N31 B29(N30.R1,P23,P24) B7(N30.R1,P23,P24)
 B7(P25:T2,P26:T1,P27:T3)
 N32 int.compare P5 N17 -> T7 [1]
 N33 int.compare P5 N16 -> T7 [1]
@@ -1244,75 +1396,97 @@ N36 bit.or N33 N35 -> T7
 cbr N36 B8(P25,P26,P27) B9(P25,P26,P27)
 B8(P28:T2,P29:T1,P30:T3)
 N37 call.direct entity=@redo P0 P29 P28 -> T0,T1,T2
-br B25(N37.R2,N37.R1,P30)
+br B29(N37.R2,N37.R1,P30)
 B9(P31:T2,P32:T1,P33:T3)
 cbr N32 B10(P31,P32,P33) B11(P31,P32,P33)
 B10(P34:T2,P35:T1,P36:T3)
 N38 call.direct entity=@undo P0 P35 P34 -> T0,T1,T2
-br B25(N38.R2,N38.R1,P36)
+br B29(N38.R2,N38.R1,P36)
 B11(P37:T2,P38:T1,P39:T3)
 N39 int.compare P5 N15 -> T7 [1]
-cbr N39 B12(P37,P38,P39) B13(P37,P38,P39)
+cbr N39 B12(P37,P38,P39) B17(P37,P38,P39)
 B12(P40:T2,P41:T1,P42:T3)
 N40 call.direct entity=@copy_sel P0 P41 P40 P42 P4 -> T0,T1,T2,T3
 N41 call.direct entity=@begin_action P0 N40.R1 N40.R2 N0 -> T0,T1,T2
 N42 call.direct entity=@delete_selection P0 N41.R1 N41.R2 -> T0,T1,T2,T5
-br B25(N42.R2,N42.R1,N40.R3)
+N43 int.compare N42.R3 N0 -> T7 [2]
+cbr N43 B29(N42.R2,N42.R1,N40.R3) B13(N42.R2,N42.R1,N40.R3)
 B13(P43:T2,P44:T1,P45:T3)
-N43 int.compare P5 N14 -> T7 [1]
-cbr N43 B14(P43,P44,P45) B15(P43,P44,P45)
-B14(P46:T2,P47:T1,P48:T3)
-N44 call.direct entity=@paste P0 P47 P46 P48 P4 -> T0,T1,T2,T3
-br B25(N44.R2,N44.R1,N44.R3)
-B15(P49:T2,P50:T1,P51:T3)
-N45 int.compare P5 N10 -> T7 [1]
-cbr N45 B16(P49,P50,P51) B19(P49,P50,P51)
-B16(P52:T2,P53:T1,P54:T3)
-N46 call.direct entity=@begin_action P0 P53 P52 N0 -> T0,T1,T2
-N47 call.direct entity=@delete_selection P0 N46.R1 N46.R2 -> T0,T1,T2,T5
-N48 int.compare N47.R3 N0 -> T7 [2]
-cbr N48 B25(N47.R2,N47.R1,P54) B17(N47.R2,N47.R1,P54)
-B17(P55:T2,P56:T1,P57:T3)
-N49 checked.load.bits.le P0 N4 P55 -> T5,T2 [4,1]
-N50 int.compare N49 N0 -> T7 [1]
-cbr N50 B25(N49.R1,P56,P57) B18(N49.R1,P56,P57)
-B18(P58:T2,P59:T1,P60:T3)
-N51 sub.wrap N49 N1 -> T5
-N52 call.direct entity=@edit_delete P0 P59 P58 N51 N1 -> T0,T1,T2
-N53 call.direct entity=@set_sel P0 N52.R1 N52.R2 N51 N51 N0 -> T0,T1,T2
-br B25(N53.R2,N53.R1,P60)
-B19(P61:T2,P62:T1,P63:T3)
-N54 int.compare P5 N12 -> T7 [1]
-cbr N54 B20(P61,P62,P63) B21(P61,P62,P63)
-B20(P64:T2,P65:T1,P66:T3)
-N55 call.direct entity=@begin_action P0 P65 P64 N0 -> T0,T1,T2
-N56 checked.store.bits.le P0 N6 N21 N55.R2 -> T2 [1,1]
-N57 call.direct entity=@type_bytes P0 N55.R1 N56 N6 N1 -> T0,T1,T2
-br B25(N57.R2,N57.R1,P66)
-B21(P67:T2,P68:T1,P69:T3)
-N58 int.compare P5 N11 -> T7 [1]
-cbr N58 B22(P67,P68,P69) B23(P67,P68,P69)
-B22(P70:T2,P71:T1,P72:T3)
-N59 call.direct entity=@begin_action P0 P71 P70 N0 -> T0,T1,T2
-N60 call.direct entity=@type_bytes P0 N59.R1 N59.R2 N7 N2 -> T0,T1,T2
-br B25(N60.R2,N60.R1,P72)
-B23(P73:T2,P74:T1,P75:T3)
-N61 int.compare P5 N18 -> T7 [6]
-N62 int.compare P5 N20 -> T7 [3]
-N63 int.compare P5 N19 -> T7 [2]
-N64 bit.and N61 N62 -> T7
-N65 bit.and N64 N63 -> T7
-cbr N65 B24(P73,P74,P75) B25(P73,P74,P75)
-B24(P76:T2,P77:T1,P78:T3)
-N66 int.compare P5 N18 -> T7 [2]
-N67 int.zero.extend N66 -> T5
-N68 call.direct entity=@begin_action P0 P77 P76 N67 -> T0,T1,T2
-N69 int.truncate P5 -> T6
-N70 checked.store.bits.le P0 N6 N69 N68.R2 -> T2 [1,1]
-N71 call.direct entity=@type_bytes P0 N68.R1 N70 N6 N1 -> T0,T1,T2
-br B25(N71.R2,N71.R1,P78)
-B25(P79:T2,P80:T1,P81:T3)
-ret P0 P80 P79 P81
+N44 checked.load.bits.le P0 N4 P43 -> T5,T2 [4,1]
+N45 checked.load.bits.le P0 N5 N44.R1 -> T5,T2 [4,1]
+N46 call.direct entity=@line_start P0 P44 N45.R1 N44 -> T0,T1,T2,T5
+N47 call.direct entity=@line_end P0 N46.R1 N46.R2 N44 N45 -> T0,T1,T2,T5
+N48 int.compare N47.R3 N45 -> T7 [1]
+N49 add.wrap N47.R3 N1 -> T5
+cbr N48 B14(N47.R2,N47.R3,N47.R1,P45) B14(N47.R2,N49,N47.R1,P45)
+B14(P46:T2,P47:T5,P48:T1,P49:T3)
+N50 int.compare N46.R3 N0 -> T7 [2]
+N51 bit.and N48 N50 -> T7
+N52 sub.wrap N46.R3 N1 -> T5
+cbr N51 B15(P46,P47,N52,P48,P49) B15(P46,P47,N46.R3,P48,P49)
+B15(P50:T2,P51:T5,P52:T5,P53:T1,P54:T3)
+N53 int.compare P52 P51 -> T7 [3]
+cbr N53 B16(P50,P53,P54) B29(P50,P53,P54)
+B16(P55:T2,P56:T1,P57:T3)
+N54 sub.wrap P51 P52 -> T5
+N55 call.direct entity=@edit_delete P0 P56 P55 P52 N54 -> T0,T1,T2
+N56 call.direct entity=@set_sel P0 N55.R1 N55.R2 P52 P52 N0 -> T0,T1,T2
+br B29(N56.R2,N56.R1,P57)
+B17(P58:T2,P59:T1,P60:T3)
+N57 int.compare P5 N14 -> T7 [1]
+cbr N57 B18(P58,P59,P60) B19(P58,P59,P60)
+B18(P61:T2,P62:T1,P63:T3)
+N58 call.direct entity=@paste P0 P62 P61 P63 P4 -> T0,T1,T2,T3
+br B29(N58.R2,N58.R1,N58.R3)
+B19(P64:T2,P65:T1,P66:T3)
+N59 int.compare P5 N10 -> T7 [1]
+cbr N59 B20(P64,P65,P66) B23(P64,P65,P66)
+B20(P67:T2,P68:T1,P69:T3)
+N60 call.direct entity=@begin_action P0 P68 P67 N0 -> T0,T1,T2
+N61 call.direct entity=@delete_selection P0 N60.R1 N60.R2 -> T0,T1,T2,T5
+N62 int.compare N61.R3 N0 -> T7 [2]
+cbr N62 B29(N61.R2,N61.R1,P69) B21(N61.R2,N61.R1,P69)
+B21(P70:T2,P71:T1,P72:T3)
+N63 checked.load.bits.le P0 N4 P70 -> T5,T2 [4,1]
+N64 int.compare N63 N0 -> T7 [1]
+cbr N64 B29(N63.R1,P71,P72) B22(N63.R1,P71,P72)
+B22(P73:T2,P74:T1,P75:T3)
+N65 sub.wrap N63 N1 -> T5
+N66 call.direct entity=@edit_delete P0 P74 P73 N65 N1 -> T0,T1,T2
+N67 call.direct entity=@set_sel P0 N66.R1 N66.R2 N65 N65 N0 -> T0,T1,T2
+br B29(N67.R2,N67.R1,P75)
+B23(P76:T2,P77:T1,P78:T3)
+N68 int.compare P5 N12 -> T7 [1]
+cbr N68 B24(P76,P77,P78) B25(P76,P77,P78)
+B24(P79:T2,P80:T1,P81:T3)
+N69 call.direct entity=@begin_action P0 P80 P79 N0 -> T0,T1,T2
+N70 checked.store.bits.le P0 N6 N21 N69.R2 -> T2 [1,1]
+N71 call.direct entity=@type_bytes P0 N69.R1 N70 N6 N1 -> T0,T1,T2
+br B29(N71.R2,N71.R1,P81)
+B25(P82:T2,P83:T1,P84:T3)
+N72 int.compare P5 N11 -> T7 [1]
+cbr N72 B26(P82,P83,P84) B27(P82,P83,P84)
+B26(P85:T2,P86:T1,P87:T3)
+N73 call.direct entity=@begin_action P0 P86 P85 N0 -> T0,T1,T2
+N74 call.direct entity=@type_bytes P0 N73.R1 N73.R2 N7 N2 -> T0,T1,T2
+br B29(N74.R2,N74.R1,P87)
+B27(P88:T2,P89:T1,P90:T3)
+N75 int.compare P5 N18 -> T7 [6]
+N76 int.compare P5 N20 -> T7 [3]
+N77 int.compare P5 N19 -> T7 [2]
+N78 bit.and N75 N76 -> T7
+N79 bit.and N78 N77 -> T7
+cbr N79 B28(P88,P89,P90) B29(P88,P89,P90)
+B28(P91:T2,P92:T1,P93:T3)
+N80 int.compare P5 N18 -> T7 [2]
+N81 int.zero.extend N80 -> T5
+N82 call.direct entity=@begin_action P0 P92 P91 N81 -> T0,T1,T2
+N83 int.truncate P5 -> T6
+N84 checked.store.bits.le P0 N6 N83 N82.R2 -> T2 [1,1]
+N85 call.direct entity=@type_bytes P0 N82.R1 N84 N6 N1 -> T0,T1,T2
+br B29(N85.R2,N85.R1,P93)
+B29(P94:T2,P95:T1,P96:T3)
+ret P0 P95 P94 P96
 T0 form2 73d94494b81034db6aa880b279b736b58a1a6352b3ce3a06b5ad36f5f6157043
 T1 form4 04b757b4c1b1b2a4e698d930e34fe6bf434182aa4797cf8504493680eac9ff78
 T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
