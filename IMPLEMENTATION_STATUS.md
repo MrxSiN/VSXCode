@@ -272,3 +272,46 @@ caret's line number up to date as edits and moves happen.
 1. Incremental line tracking (top-line offset and caret line), measured with the same benchmark.
 2. Ctrl+Backspace/Ctrl+Delete and triple-click, reusing the word boundaries.
 3. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+
+## 2026-12-18: Line cache
+
+Same branch (`text-engine-slice`, PR #2). Closes the first item of the previous section's next steps.
+
+### What changed
+
+- A one-entry line cache (a line number and its start offset). Finding the caret's line and the first visible line
+  now scans from the cache, forward or backward, or from the document start when that is nearer, instead of always
+  from the start. An edit before the cached line's start resets it. See
+  [ARCHITECTURE.md](ARCHITECTURE.md#memory-layout-byte-offsets-in-the-heap-view).
+- The latency benchmark gained `large-pageup-from-end`, which takes the backward path.
+- 1 new test, `nav.line-cache-consistency`: it positions by Ctrl+End, a click, PageDown and PageUp before and after an
+  edit above the cached line, and compares the saved text with a model. It passes on the previous build too, so it
+  checks behaviour, not the cache's internals.
+
+### Results (MEASURED, same session, 200 keys per scenario)
+
+| Scenario | Previous build median / p99 ms | Line cache median / p99 ms |
+|---|---:|---:|
+| `small-type` | 1.30 / 2.33 | 1.35 / 2.47 |
+| `small-arrow` | 1.31 / 2.19 | 1.29 / 2.36 |
+| `large-type-at-start` (7.2 MB) | 2.00 / 3.33 | 1.95 / 3.07 |
+| `large-type-at-end` (7.2 MB) | 9.75 / 16.16 | 1.49 / 2.97 |
+| `large-pageup-from-end` (7.2 MB) | 15.94 / 22.53 | 1.47 / 2.19 |
+
+Line-cache numbers: [keystroke-latency-line-cache.json](evidence/2026-12-18/keystroke-latency-line-cache.json). The
+previous build's run in this session is the table's left column only (not saved separately); it is consistent with
+the earlier [keystroke-latency.json](evidence/2026-12-18/keystroke-latency.json).
+
+Other results (EXECUTED): build 28,160 bytes, SHA-256 `84D21F4E6C2CCD62826AC032967E5EDD03115CFAF0B0EE72673A7D5A6E37DA56`,
+identical on rebuild; tests 43 passed, 0 failed ([test-results-line-cache.json](evidence/2026-12-18/test-results-line-cache.json)).
+
+### Remaining large-file costs
+
+- A jump far from both the cache and the start (Ctrl+End, or a click after scrolling far with the wheel) still scans
+  up to the whole document once; later frames are cheap.
+- `line_start` scans back to the previous newline, so a very long single line is still O(line length) per frame.
+
+### Next executable steps
+
+1. Ctrl+Backspace/Ctrl+Delete and triple-click, reusing the word boundaries.
+2. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.

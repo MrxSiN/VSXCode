@@ -52,7 +52,7 @@ path yet). `@vsxcode_main`:
 | `copy_sel`, `copy_out`, `count_lf`, `paste`, `open_clip`, `line_hi` | `CF_TEXT` clipboard: copy in the document's line endings (the whole line when nothing is selected), paste with CRLF folded to LF; `OpenClipboard` is retried for up to about 100 ms |
 | `lat_init`, `lat_mark`, `lat_frame`, `lat_dump` | Opt-in keystroke latency recording (see below) |
 | `mark_state` | Modified flag and title from the document state id versus the saved one |
-| `line_start`, `line_end`, `caret_line`, `seek_line` | Line arithmetic over the byte buffer |
+| `line_start`, `line_end`, `caret_line`, `seek_line`, `seek_fwd`, `back_nl`, `count_lf` | Line arithmetic over the byte buffer, using the line cache |
 | `save`, `write_recovery`, `write_body`, `write_span` | Atomic save: write the recovery file, then `MoveFileExA(REPLACE_EXISTING, WRITE_THROUGH)` |
 | `sync_title`, `render` | Title state, then a memory-DC frame (background, selection, text, caret) copied with `BitBlt` |
 
@@ -72,6 +72,7 @@ path yet). `@vsxcode_main`:
 | 1024 | 2048 | Copy of the command line; the path is a slice of it |
 | 3200 | 4096 | Recovery path |
 | 7296 | 32 | Latency state: pending counter value, counter frequency (7304), sample count (7312), enabled (7316), scratch (7320) |
+| 7328 | 8 | Line cache: a line number and the offset where it starts (7332) |
 | 7424 | 768 | Latency output path |
 | 8192 | 8 MiB | Document bytes, LF line endings |
 | 8396800 | 3 MiB | Undo records |
@@ -79,9 +80,14 @@ path yet). `@vsxcode_main`:
 | 13639680 | 1 MiB | Paste staging |
 | 14688256 | 256 KiB | Latency samples (u32 microseconds, at most 65536) |
 
-The text buffer is a flat array: an edit moves the tail with `RtlMoveMemory`, so each keystroke costs O(n), and
-reveal-caret counts lines from the start. That is fine for small files; a piece tree with snapshots replaces it when
-large-file editing is measured to need it.
+The text buffer is a flat array: an edit moves the tail with `RtlMoveMemory`, so each keystroke costs O(n) in bytes
+moved. Measured at 7.2 MB this costs well under a millisecond (see IMPLEMENTATION_STATUS.md), so there is no piece tree.
+
+Line numbers come from a one-entry line cache: a line number and the offset where that line starts. `caret_line` and
+`seek_line` scan from whichever is nearer, the cache (forward or backward) or the document start, then store their
+answer as the new cache. The caret and the first visible line are within a screen of each other, so each frame
+scans only nearby text. An edit before the cached line's start resets the cache to line 0; edits at or after it
+cannot move that start.
 
 ## Keystroke latency
 

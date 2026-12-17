@@ -35,7 +35,7 @@
     { "id": "editor.save-as-dialog", "status": "not_started" },
     { "id": "render.double-buffering", "status": "implemented_unverified", "evidence": "evidence/2026-12-18/m2-text-engine.png", "difference": "Memory DC + BitBlt each frame; absence of flicker is not measured" },
     { "id": "render.gpu", "status": "not_started" },
-    { "id": "perf.keystroke-latency-instrumentation", "status": "verified", "tests": ["perf.latency-log-opt-in"], "evidence": "evidence/2026-12-18/keystroke-latency.json", "difference": "Opt-in with an environment variable; measures queue-dequeue to BitBlt only" },
+    { "id": "perf.keystroke-latency-instrumentation", "status": "verified", "tests": ["perf.latency-log-opt-in"], "evidence": "evidence/2026-12-18/keystroke-latency-line-cache.json", "difference": "Opt-in with an environment variable; measures queue-dequeue to BitBlt only" },
     { "id": "workbench.*", "status": "not_started", "difference": "No activity bar, sidebars, tabs, command palette, status bar, panels, settings or keybindings" },
     { "id": "services.search-terminal-git-lsp-dap-tasks", "status": "not_started" },
     { "id": "extensions.*", "status": "not_started", "blocker": "Needs an XAX JS engine, a Node-compatible runtime and an extension host (M5)" },

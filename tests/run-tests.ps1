@@ -195,6 +195,28 @@ try {
     $hashLine = [array]::FindIndex($pgLines, [Predicate[string]] { param($l) $l.StartsWith('#') })
     Check 'nav.page-down-up' (($hashLine -ge 10) -and ($hashLine -lt 199) -and ($pgLines[0] -ceq 'L@000')) "page=$hashLine first=$($pgLines[0])"
 
+    # Line cache: positions found backward from the cache, and after an edit above it, must match a plain model.
+    $rows = $hashLine
+    $lc = Join-Path $ws 'linecache.txt'; Set-Text $lc ((0..299 | ForEach-Object { 'L{0:D3}' -f $_ }) -join "`n")
+    [void](Invoke-Session $lc {
+        param($h)
+        $pause = { Start-Sleep -Milliseconds 150 }
+        & $pause; Send-VsxModKey $h $VK_END 1 -Ctrl; & $pause
+        Send-VsxMouse $h down 1 1; Send-VsxMouse $h up 1 1; & $pause; Send-VsxChars $h 'A'; & $pause
+        Send-VsxModKey $h $VK_HOME 1 -Ctrl; & $pause; Send-VsxChars $h "`n`n"; & $pause
+        Send-VsxKey $h $VK_PGDN; & $pause; Send-VsxKey $h $VK_PGDN; & $pause; Send-VsxChars $h 'B'; & $pause
+        Send-VsxModKey $h $VK_END 1 -Ctrl; & $pause; Send-VsxKey $h $VK_PGUP; & $pause; Send-VsxChars $h 'C'; & $pause
+        Send-VsxChars $h $CTRL_S
+    })
+    $model = [Collections.Generic.List[string]] @(0..299 | ForEach-Object { 'L{0:D3}' -f $_ })
+    $model[300 - $rows] = 'A' + $model[300 - $rows]
+    $model.InsertRange(0, [string[]] @('', ''))
+    $model[2 + 2 * $rows] = 'B' + $model[2 + 2 * $rows]
+    $cLine = 301 - $rows; $model[$cLine] = $model[$cLine].Insert([Math]::Min(4, $model[$cLine].Length), 'C')
+    $lcOk = (Get-Text $lc) -ceq ($model -join "`n")
+    $lcDiff = if ($lcOk) { "rows=$rows" } else { $got = (Get-Text $lc) -split "`n"; "rows=$rows first difference at line " + [array]::FindIndex([int[]] (0..([Math]::Max($got.Count, $model.Count) - 1)), [Predicate[int]] { param($i) $got[$i] -cne $model[$i] }) }
+    Check 'nav.line-cache-consistency' $lcOk $lcDiff
+
     $dc = Join-Path $ws 'dblclick.txt'; Set-Text $dc 'hello world'
     [void](Invoke-Session $dc { param($h) Start-Sleep -Milliseconds 200; Send-VsxMouse $h down 71 5; Send-VsxMouse $h up 71 5; Send-VsxMouse $h down 71 5; Send-VsxMouse $h up 71 5; Send-VsxChars $h 'Z'; Send-VsxChars $h $CTRL_S })
     Check 'nav.double-click-selects-word' ((Get-Text $dc) -ceq 'hello Z') (Get-Text $dc)

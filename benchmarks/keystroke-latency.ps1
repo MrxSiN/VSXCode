@@ -47,6 +47,7 @@ try {
         Measure-Scenario 'small-arrow' $small $none 0 { param($h, $i) Send-VsxKey $h $(if ($i % 2) { 0x26 } else { 0x28 }) }
         Measure-Scenario 'large-type-at-start' $large $none 0 $type
         Measure-Scenario 'large-type-at-end' $large { param($h) Send-VsxModKey $h 0x23 1 -Ctrl } 1 $type
+        Measure-Scenario 'large-pageup-from-end' $large { param($h) Send-VsxModKey $h 0x23 1 -Ctrl } 1 { param($h, $i) Send-VsxKey $h 0x21 }
     )
     [ordered]@{
         measured = (Get-Date).ToString('yyyy-MM-dd'); keysPerScenario = $Keys; intervalMs = $IntervalMs
