@@ -110,3 +110,55 @@ shows that five machine operands alone build, and so does a five-operand callee 
 five machine operands **and** a callee that passes the borrowed view's memory to a `call.foreign`. The same callee
 with four operands builds, and its executable exits 0. The VSXCode workaround (at most four machine operands for such
 helpers) is unchanged.
+
+## 2026-12-18: Text engine slice
+
+Branch `text-engine-slice`, stacked on `first-native-editor-slice` (PR #1, still open).
+
+### What changed
+
+- Undo and redo stacks of edit records in the heap view (3 MiB and 2 MiB), grouped so that one undo removes a typed
+  word, a paste, a cut or a deletion. A new edit clears redo. See [ARCHITECTURE.md](ARCHITECTURE.md#edit-history).
+- Selection: an anchor beside the caret, extended by Shift with the arrows, Home and End, by Shift+click and by
+  dragging with the mouse captured. Typing, Enter, Tab, Backspace, Delete and paste replace the selection. Up and Down
+  keep the column the caret had before (the remembered column).
+- Clipboard: Ctrl+C and Ctrl+X put `CF_TEXT` on the clipboard in the document's line endings; Ctrl+V takes text
+  under 1 MiB and folds CRLF to LF. Ctrl+A selects everything.
+- Rendering: each frame is drawn into a memory DC and copied with `BitBlt`; text uses Consolas (14 px, ClearType),
+  the selection is #264F78.
+- 11 new tests. Shift is injected by attaching the test thread to the editor's input queue and setting the keyboard
+  state while the posted keys are processed (`Send-VsxShiftKey`); the user's clipboard text is restored afterwards.
+
+### Results
+
+| Item | Status | Result |
+|---|---|---|
+| Build | EXECUTED | `xaxc verify`/`build` pass; 18,432 bytes; SHA-256 `A7D5AB71C97AFF6EC073E37117DDF8103FC59E7C3A935E3A9F6EE8B03AEC6530`; identical on rebuild |
+| Tests | EXECUTED | 28 passed, 0 failed ([test-results-text-engine.json](evidence/2026-12-18/test-results-text-engine.json)) |
+| Imports | EXECUTED | Still only `kernel32`, `user32`, `gdi32` |
+| Screenshot | EXECUTED | [m2-text-engine.png](evidence/2026-12-18/m2-text-engine.png): selection across lines, Consolas, caret |
+| Startup | MEASURED | 30 runs: median 731 ms, range 609–1504 ms ([startup-text-engine.json](evidence/2026-12-18/startup-text-engine.json)). The machine was noisier than for the first baseline: two interleaved 15-run pairs gave previous build 965 / 536 ms and this build 817 / 501 ms (medians), so no regression is attributable to this change |
+| Flicker | NOT RUN | Double buffering is implemented; there is no flicker measurement |
+| Keystroke latency | NOT RUN | No instrumentation yet |
+
+### Known gaps
+
+- No save point: undoing back to the saved text still shows the document as modified.
+- An empty selection copies nothing (VS Code copies the line); no word-wise movement, double-click selection,
+  PageUp/PageDown or Ctrl+Home/End.
+- Clipboard is `CF_TEXT` only, so non-ANSI text is lost until UTF-16 support exists
+  ([MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447)); UTF-8 files show as mojibake.
+- The buffer is still a flat array (O(n) per edit). A piece tree waits until large-file editing is measured.
+
+### XAX notes
+
+No new toolchain gaps. Two verifier rules shaped the code: a function that returns a borrowed view after a foreign call
+must re-establish the view's effect with a checked load (`HEAP-VIEW-RETURN-WHOLE`), and helpers that pass the view's
+memory to a foreign call keep to four machine operands ([MrxSiN/XAX#445](https://github.com/MrxSiN/XAX/issues/445)).
+
+### Next executable steps
+
+1. Save point in the undo stack, and line copy/cut with an empty selection.
+2. Word-wise movement and selection, PageUp/PageDown, Ctrl+Home/End, double-click word selection.
+3. Per-keystroke latency instrumentation, then a measured decision on a piece tree.
+4. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.

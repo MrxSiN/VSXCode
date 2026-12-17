@@ -53,3 +53,43 @@ function Send-VsxKey([IntPtr] $Hwnd, [int] $VirtualKey, [int] $Count = 1) {
 }
 
 function Close-VsxWindow([IntPtr] $Hwnd) { [void][VsxTest.Win32]::PostMessageA($Hwnd, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero) }
+
+if (-not ('VsxTest.Shift' -as [type])) {
+    # Shift is read with GetKeyState, which posted messages cannot fake. Attaching to the editor's input queue lets the
+    # test set Shift in its keyboard state while the posted keys are processed.
+    Add-Type -Namespace VsxTest -Name Shift -MemberDefinition @'
+[DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool attach);
+[DllImport("user32.dll")] static extern bool GetKeyboardState(byte[] s);
+[DllImport("user32.dll")] static extern bool SetKeyboardState(byte[] s);
+[DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+[DllImport("user32.dll")] static extern bool PostMessageA(IntPtr h, uint m, IntPtr w, IntPtr l);
+public static bool Post(IntPtr hwnd, uint msg, int w, int count, int waitMs) {
+    uint target = GetWindowThreadProcessId(hwnd, IntPtr.Zero), me = GetCurrentThreadId();
+    if (!AttachThreadInput(me, target, true)) return false;
+    try {
+        var s = new byte[256]; GetKeyboardState(s);
+        s[0x10] = 0x80; s[0xA0] = 0x80; SetKeyboardState(s);
+        for (int i = 0; i < count; i++) PostMessageA(hwnd, msg, (IntPtr)w, (IntPtr)1);
+        System.Threading.Thread.Sleep(waitMs);
+        s[0x10] = 0; s[0xA0] = 0; SetKeyboardState(s);
+        return true;
+    } finally { AttachThreadInput(me, target, false); }
+}
+'@
+}
+
+function Send-VsxShiftKey([IntPtr] $Hwnd, [int] $VirtualKey, [int] $Count = 1) {
+    if (-not [VsxTest.Shift]::Post($Hwnd, $WM_KEYDOWN, $VirtualKey, $Count, 300)) { throw 'AttachThreadInput failed.' }
+}
+
+function Send-VsxShiftChar([IntPtr] $Hwnd, [int] $Code) {
+    if (-not [VsxTest.Shift]::Post($Hwnd, $WM_CHAR, $Code, 1, 300)) { throw 'AttachThreadInput failed.' }
+}
+
+# Left-button press (optionally with MK_SHIFT), drag and release at client coordinates.
+function Send-VsxMouse([IntPtr] $Hwnd, [string] $Kind, [int] $X, [int] $Y, [switch] $Shift) {
+    $msg = @{ down = 0x201; move = 0x200; up = 0x202 }[$Kind]
+    $wp = @{ down = 1; move = 1; up = 0 }[$Kind] + $(if ($Shift) { 4 } else { 0 })
+    [void][VsxTest.Win32]::PostMessageA($Hwnd, $msg, [IntPtr] $wp, [IntPtr] (($Y -shl 16) -bor $X))
+}

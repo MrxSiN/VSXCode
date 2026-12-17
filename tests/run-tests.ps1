@@ -115,6 +115,73 @@ try {
     $p = Invoke-Session $null { param($h) Send-VsxChars $h 'scratch'; Send-VsxChars $h $CTRL_S }
     Check 'editor.untitled-clean-exit' ($p.ExitCode -eq 0) "exit=$($p.ExitCode)"
 
+    # --- Text engine: undo stops, redo ---------------------------------------------------------------------------
+    $CTRL_A = [char] 1; $CTRL_C = [char] 3; $CTRL_V = [char] 22; $CTRL_X = [char] 24; $CTRL_Y = [char] 25; $CTRL_Z = [char] 26
+    $u = Join-Path $ws 'undo.txt'; Set-Text $u ''
+    [void](Invoke-Session $u { param($h) Send-VsxChars $h 'abc def'; Send-VsxChars $h "$CTRL_Z$CTRL_Z$CTRL_Y"; Send-VsxChars $h $CTRL_S })
+    Check 'engine.undo-redo-typing' ((Get-Text $u) -ceq 'abc ') (Get-Text $u)
+
+    $u2 = Join-Path $ws 'undo2.txt'; Set-Text $u2 "keep`nthis"
+    [void](Invoke-Session $u2 { param($h) Send-VsxChars $h "${CTRL_A}X"; Send-VsxChars $h $CTRL_Z; Send-VsxChars $h $CTRL_S })
+    Check 'engine.replace-selection-and-undo' ((Get-Text $u2) -ceq "keep`nthis") (Get-Text $u2).Replace("`n", '\n')
+
+    $u3 = Join-Path $ws 'undo3.txt'; Set-Text $u3 'ab'
+    [void](Invoke-Session $u3 { param($h) Send-VsxKey $h $VK_END; Send-VsxChars $h ([char] 8); Send-VsxChars $h $CTRL_Z; Send-VsxShiftChar $h 26; Send-VsxChars $h $CTRL_S })
+    Check 'engine.undo-backspace-and-shift-redo' ((Get-Text $u3) -ceq 'a') (Get-Text $u3)
+
+    # --- Selection: Shift+arrows, sticky column, mouse ------------------------------------------------------------
+    $s1 = Join-Path $ws 'sel.txt'; Set-Text $s1 'hello world'
+    [void](Invoke-Session $s1 { param($h) Send-VsxShiftKey $h $VK_RIGHT 5; Send-VsxChars $h 'X'; Send-VsxChars $h $CTRL_S })
+    Check 'engine.shift-arrow-selection' ((Get-Text $s1) -ceq 'X world') (Get-Text $s1)
+
+    $s2 = Join-Path $ws 'sticky.txt'; Set-Text $s2 "abcdef`nxy`nabcdef"
+    [void](Invoke-Session $s2 { param($h) Send-VsxKey $h $VK_RIGHT 5; Send-VsxKey $h $VK_DOWN 2; Send-VsxChars $h 'Z'; Send-VsxChars $h $CTRL_S })
+    Check 'engine.sticky-column' ((Get-Text $s2) -ceq "abcdef`nxy`nabcdeZf") (Get-Text $s2).Replace("`n", '\n')
+
+    $s3 = Join-Path $ws 'mouse.txt'; Set-Text $s3 "first line`nsecond"
+    [void](Invoke-Session $s3 {
+        param($h)
+        Start-Sleep -Milliseconds 200
+        Send-VsxMouse $h down 1 1; Send-VsxMouse $h up 1 1
+        Send-VsxMouse $h down 3000 1 -Shift; Send-VsxMouse $h up 3000 1
+        Send-VsxChars $h 'Z'; Send-VsxChars $h $CTRL_S
+    })
+    Check 'engine.mouse-click-shift-click' ((Get-Text $s3) -ceq "Z`nsecond") (Get-Text $s3).Replace("`n", '\n')
+
+    $s4 = Join-Path $ws 'drag.txt'; Set-Text $s4 'drag me please'
+    [void](Invoke-Session $s4 {
+        param($h)
+        Start-Sleep -Milliseconds 200
+        Send-VsxMouse $h down 3000 1; Send-VsxMouse $h move 1 1; Send-VsxMouse $h up 1 1
+        Send-VsxChars $h ([char] 8); Send-VsxChars $h $CTRL_S
+    })
+    Check 'engine.mouse-drag-select' ((Get-Text $s4) -ceq '') "[$(Get-Text $s4)]"
+
+    # --- Clipboard (the user's clipboard text is saved and restored) ---------------------------------------------
+    $savedClip = Get-Clipboard -Raw
+    try {
+        $c1 = Join-Path $ws 'copy.txt'; Set-Text $c1 "one`r`ntwo"
+        Set-Clipboard -Value 'sentinel'
+        [void](Invoke-Session $c1 { param($h) Send-VsxChars $h "$CTRL_A$CTRL_C"; Start-Sleep -Milliseconds 200 })
+        Check 'engine.copy-uses-document-eol' ((Get-Clipboard -Raw) -ceq "one`r`ntwo") ((Get-Clipboard -Raw) -replace "`r", '\r' -replace "`n", '\n')
+
+        $c2 = Join-Path $ws 'paste.txt'; Set-Text $c2 "x`n"
+        Set-Clipboard -Value "a`r`nb"
+        [void](Invoke-Session $c2 { param($h) Send-VsxKey $h $VK_END; Send-VsxChars $h $CTRL_V; Send-VsxChars $h $CTRL_S })
+        Check 'engine.paste-normalizes-eol' ((Get-Text $c2) -ceq "xa`nb`n") (Get-Text $c2).Replace("`n", '\n')
+
+        $c3 = Join-Path $ws 'cut.txt'; Set-Text $c3 'cut all of this'
+        [void](Invoke-Session $c3 { param($h) Send-VsxChars $h "$CTRL_A$CTRL_X"; Send-VsxChars $h $CTRL_S; Start-Sleep -Milliseconds 200 })
+        Check 'engine.cut' (((Get-Text $c3) -ceq '') -and ((Get-Clipboard -Raw) -ceq 'cut all of this')) "[$(Get-Text $c3)] clip=[$(Get-Clipboard -Raw)]"
+
+        $c4 = Join-Path $ws 'pasteundo.txt'; Set-Text $c4 'base'
+        Set-Clipboard -Value 'PASTED'
+        [void](Invoke-Session $c4 { param($h) Send-VsxChars $h "$CTRL_V$CTRL_Z"; Send-VsxChars $h $CTRL_S })
+        Check 'engine.undo-paste' ((Get-Text $c4) -ceq 'base') (Get-Text $c4)
+    } finally {
+        if ($null -ne $savedClip) { Set-Clipboard -Value $savedClip }
+    }
+
     # --- Runtime privacy: no sockets owned by the process during an editing session -------------------------------
     $q = Join-Path $ws 'net.txt'; Set-Text $q 'x'
     $sockets = -1

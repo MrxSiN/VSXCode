@@ -28,7 +28,7 @@ path yet). `@vsxcode_main`:
 3. Reads the path from the command line (`@parse_cmd`), loads the file (`@load`, `@normalize_eol`) and creates the
    window.
 4. Loops: drains `PeekMessageA` (with `TranslateMessage` and `DispatchMessageA`), routes `WM_CHAR`, `WM_KEYDOWN`,
-   `WM_MOUSEWHEEL` and `WM_PAINT` to handlers, repaints when dirty, then blocks in `MsgWaitForMultipleObjects` (500 ms
+   the left-button mouse messages, `WM_MOUSEWHEEL` and `WM_PAINT` to handlers (Shift comes from `GetKeyState`), repaints when dirty, then blocks in `MsgWaitForMultipleObjects` (500 ms
    timeout). An idle editor uses no CPU.
 5. When the window is gone, writes a recovery file if there are unsaved changes, frees the view and exits.
 
@@ -41,12 +41,17 @@ path yet). `@vsxcode_main`:
 | `vsxcode_main` | Startup, the event loop, shutdown and hot-exit recovery |
 | `parse_cmd` | First command-line argument, quoted or not, as the document path; derives the recovery path |
 | `load` | Opens the document. Missing → new document; unreadable or ≥ 8 MiB → read-only |
-| `normalize_eol` | Converts CRLF pairs to LF in the buffer and records that the file used CRLF |
-| `on_char`, `key_down`, `wheel` | Input handling |
-| `insert`, `delete_at`, `set_caret`, `touched` | Buffer edits and change flags |
+| `normalize_eol` | Converts CRLF pairs to LF in a byte range (the loaded file or pasted text) |
+| `on_char`, `key_down`, `wheel` | Keyboard input, Ctrl shortcuts and scrolling |
+| `mouse_down`, `mouse_move`, `pos_from_point` | Click, Shift+click and drag selection; maps a client point to a position |
+| `set_sel`, `sel_lo`, `sel_hi` | Caret and anchor; the desired column for Up/Down |
+| `begin_action`, `log_record`, `edit_insert`, `edit_delete`, `undo`, `redo` | Recorded edits and the undo and redo stacks |
+| `raw_insert`, `raw_delete`, `view_copy`, `touched` | Unrecorded buffer moves and change flags |
+| `delete_selection`, `type_bytes` | Replace the selection with typed or pasted bytes |
+| `copy_sel`, `copy_out`, `count_lf`, `paste` | `CF_TEXT` clipboard: copy in the document's line endings, paste with CRLF folded to LF |
 | `line_start`, `line_end`, `caret_line`, `seek_line` | Line arithmetic over the byte buffer |
 | `save`, `write_recovery`, `write_body`, `write_span` | Atomic save: write the recovery file, then `MoveFileExA(REPLACE_EXISTING, WRITE_THROUGH)` |
-| `sync_title`, `render` | Title state, then background, visible lines and the caret |
+| `sync_title`, `render` | Title state, then a memory-DC frame (background, selection, text, caret) copied with `BitBlt` |
 
 ## Memory layout (byte offsets in the heap view)
 
@@ -55,20 +60,33 @@ path yet). `@vsxcode_main`:
 | 0 | 48 | `MSG` |
 | 64 | 16 | `RECT` (client area) |
 | 96 | 4 | Bytes transferred by `ReadFile`/`WriteFile` |
-| 128 | 4 each | Length, caret, dirty, modified (140), scroll top (144), reveal caret (148), read-only (152), has path (156), path offset (160), shown title (172), wanted title (176), CRLF (180) |
-| 256–480 | — | Window class, the four titles, the recovery suffix, `"\r\n"` |
+| 128 | 4 each | Length, caret, dirty, modified (140), scroll top (144), reveal caret (148), read-only (152), has path (156), path offset (160), shown title (172), wanted title (176), CRLF (180), anchor (184), desired column (188), undo top (192), redo top (196), undo group (200), typing run (204), dragging (208), one-byte scratch (212), line height (216), character width (220) |
+| 224 | 8 | Font handle |
+| 256–496 | — | Window class, the four titles, the recovery suffix, `"\r\n"`, four spaces (480), `"Consolas"` (488) |
 | 576 | 60 | `TEXTMETRICA` |
 | 1024 | 2048 | Copy of the command line; the path is a slice of it |
 | 3200 | 4096 | Recovery path |
 | 8192 | 8 MiB | Document bytes, LF line endings |
+| 8396800 | 3 MiB | Undo records |
+| 11542528 | 2 MiB | Redo records |
+| 13639680 | 1 MiB | Paste staging |
 
 The text buffer is a flat array: an edit moves the tail with `RtlMoveMemory`, so each keystroke costs O(n), and
-reveal-caret counts lines from the start. That is fine for small files and is the first thing the text engine
-milestone replaces (a rope or piece tree with snapshots).
+reveal-caret counts lines from the start. That is fine for small files; a piece tree with snapshots replaces it when
+large-file editing is measured to need it.
+
+## Edit history
+
+Every edit goes through `edit_insert` or `edit_delete`, which append a record to the undo stack and clear redo. A
+record is `[group, kind (1 insert, 2 delete), position, length, caret before, anchor before, bytes…, record size]`; the
+trailing size lets the stack be walked from the top. `begin_action` starts a new group for every command except a run
+of typed non-space characters, so one undo removes a typed word. Undo pops every record of the newest group, reverses
+it and moves it to the redo stack; redo does the opposite. When a record would not fit, older history is dropped
+rather than refusing the edit; an edit too large for the undo region is applied without history.
 
 ## Limits of this slice
 
 Text is single-byte (Latin-1 through the ANSI APIs). There is no UTF-8 or UTF-16, IME, bidi, grapheme handling,
-selection, clipboard, undo, horizontal scrolling, or "sticky" desired column on Up/Down. Painting draws straight to
-the window DC with no double buffering, so it can flicker. Untitled documents cannot be saved, because there is no
-Save As dialog. The full list is in [FEATURE_MATRIX.json](FEATURE_MATRIX.json).
+horizontal scrolling, word-wise movement, double-click word selection, or line copy with an empty selection. Undo back
+to the saved state still shows the document as modified (no save point). Pasted text of 1 MiB or more is ignored.
+Untitled documents cannot be saved, because there is no Save As dialog. The full list is in [FEATURE_MATRIX.json](FEATURE_MATRIX.json).
