@@ -44,6 +44,7 @@ batch and pinned seed always give the same executable.
 ```powershell
 ./tests/run-tests.ps1            # exit code = number of failures
 ./benchmarks/startup.ps1         # baseline startup and memory
+./benchmarks/keystroke-latency.ps1   # key-to-frame latency, small and 7.2 MB documents
 ```
 
 ## Documents

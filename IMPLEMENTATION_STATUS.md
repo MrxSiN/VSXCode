@@ -228,3 +228,47 @@ Same branch (`text-engine-slice`, PR #2). Closes the first item of the previous 
 1. Per-keystroke latency instrumentation, then a measured decision on a piece tree.
 2. Ctrl+Backspace/Ctrl+Delete and triple-click, reusing the word boundaries.
 3. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+
+## 2026-12-18: Keystroke latency
+
+Same branch (`text-engine-slice`, PR #2). Closes the first item of the previous section's next steps.
+
+### What changed
+
+- Opt-in recording: with `VSXCODE_LATENCY_LOG` set, the editor times each key from taking it off the queue to the
+  `BitBlt` of the next frame (`QueryPerformanceCounter`) and writes the samples to that file on exit. See
+  [ARCHITECTURE.md](ARCHITECTURE.md#keystroke-latency). Without the variable nothing is recorded or written.
+- [benchmarks/keystroke-latency.ps1](benchmarks/keystroke-latency.ps1) posts 200 keys 25 ms apart (one frame each) in
+  four scenarios and reports percentiles.
+- 2 new tests.
+
+### Results (MEASURED, this machine, one run; [keystroke-latency.json](evidence/2026-12-18/keystroke-latency.json))
+
+| Scenario | Document bytes | Samples | Median ms | p95 ms | p99 ms | Max ms |
+|---|---:|---:|---:|---:|---:|---:|
+| `small-type` | 4,799 | 200 | 1.43 | 2.355 | 2.553 | 3.274 |
+| `small-arrow` | 4,799 | 200 | 1.428 | 2.454 | 3.081 | 10.69 |
+| `large-type-at-start` | 7,199,999 | 200 | 2.246 | 4.349 | 5.512 | 7.475 |
+| `large-type-at-end` | 7,199,999 | 200 | 9.291 | 10.571 | 11.724 | 12.645 |
+
+`large-type-at-start` moves 7.2 MB with `RtlMoveMemory` on every key and `large-type-at-end` moves nothing, yet the
+second is about four times slower. The cost is line arithmetic, not the flat buffer: every frame counts newlines
+from the start of the document to find the caret's line (`caret_line`) and the first visible line (`seek_line`).
+
+Not measured: time in the input queue before the key is taken, DWM composition and display scan-out, and keys from a
+real keyboard rather than `PostMessage`. No other editor was measured (NOT RUN), so there is no comparison.
+
+Other results: build 27,648 bytes, SHA-256 `BA3B3B59B63DB0E2EAACDCFF2ECC0361A468014F9F8AD2F96D1F230E2D9F74FC`, identical
+on rebuild (EXECUTED); tests 42 passed, 0 failed ([test-results-latency.json](evidence/2026-12-18/test-results-latency.json)).
+
+### Decision
+
+No piece tree for now: the measurements do not show the flat buffer as the bottleneck at the 8 MiB limit. The next
+optimization, if any, is to stop rescanning from the start: keep the byte offset of the first visible line and the
+caret's line number up to date as edits and moves happen.
+
+### Next executable steps
+
+1. Incremental line tracking (top-line offset and caret line), measured with the same benchmark.
+2. Ctrl+Backspace/Ctrl+Delete and triple-click, reusing the word boundaries.
+3. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.

@@ -242,6 +242,18 @@ try {
         if ($null -ne $savedClip) { Set-Clipboard -Value $savedClip }
     }
 
+    # --- Latency recording: written only when VSXCODE_LATENCY_LOG names a file -------------------------------------
+    $lt = Join-Path $ws 'latency.txt'; Set-Text $lt 'abc'
+    $latLog = Join-Path $ws 'latency.lat'
+    $env:VSXCODE_LATENCY_LOG = $latLog
+    try { [void](Invoke-Session $lt { param($h) foreach ($c in 'xyz'.ToCharArray()) { Send-VsxChars $h ([string] $c); Start-Sleep -Milliseconds 100 } }) }
+    finally { Remove-Item Env:\VSXCODE_LATENCY_LOG }
+    $latBytes = if (Test-Path $latLog) { (Get-Item $latLog).Length } else { -1 }
+    Check 'perf.latency-log-opt-in' ($latBytes -eq 12) "bytes=$latBytes (3 keys x 4)"
+    $lt2 = Join-Path $ws 'nolatency.txt'; Set-Text $lt2 'abc'
+    [void](Invoke-Session $lt2 { param($h) Send-VsxChars $h 'xyz' })
+    Check 'perf.no-latency-log-by-default' (@(Get-ChildItem $ws -Filter '*.lat').Count -eq 1) ((Get-ChildItem $ws -Filter '*.lat').Name -join ',')
+
     # --- Runtime privacy: no sockets owned by the process during an editing session -------------------------------
     $q = Join-Path $ws 'net.txt'; Set-Text $q 'x'
     $sockets = -1

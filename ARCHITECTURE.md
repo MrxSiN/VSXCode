@@ -50,6 +50,7 @@ path yet). `@vsxcode_main`:
 | `raw_insert`, `raw_delete`, `view_copy`, `touched` | Unrecorded buffer moves and change flags |
 | `delete_selection`, `type_bytes` | Replace the selection with typed or pasted bytes |
 | `copy_sel`, `copy_out`, `count_lf`, `paste`, `open_clip`, `line_hi` | `CF_TEXT` clipboard: copy in the document's line endings (the whole line when nothing is selected), paste with CRLF folded to LF; `OpenClipboard` is retried for up to about 100 ms |
+| `lat_init`, `lat_mark`, `lat_frame`, `lat_dump` | Opt-in keystroke latency recording (see below) |
 | `mark_state` | Modified flag and title from the document state id versus the saved one |
 | `line_start`, `line_end`, `caret_line`, `seek_line` | Line arithmetic over the byte buffer |
 | `save`, `write_recovery`, `write_body`, `write_span` | Atomic save: write the recovery file, then `MoveFileExA(REPLACE_EXISTING, WRITE_THROUGH)` |
@@ -67,16 +68,29 @@ path yet). `@vsxcode_main`:
 | 232 | 4 each | Document state id, last issued state id (236), saved state id (240), clipboard sequence number of the last line copy (244), last click time (248), last click position (252) |
 | 256–496 | — | Window class, the four titles, the recovery suffix, `"\r\n"`, four spaces (480), `"Consolas"` (488) |
 | 576 | 60 | `TEXTMETRICA` |
+| 504 | 20 | `"VSXCODE_LATENCY_LOG"` |
 | 1024 | 2048 | Copy of the command line; the path is a slice of it |
 | 3200 | 4096 | Recovery path |
+| 7296 | 32 | Latency state: pending counter value, counter frequency (7304), sample count (7312), enabled (7316), scratch (7320) |
+| 7424 | 768 | Latency output path |
 | 8192 | 8 MiB | Document bytes, LF line endings |
 | 8396800 | 3 MiB | Undo records |
 | 11542528 | 2 MiB | Redo records |
 | 13639680 | 1 MiB | Paste staging |
+| 14688256 | 256 KiB | Latency samples (u32 microseconds, at most 65536) |
 
 The text buffer is a flat array: an edit moves the tail with `RtlMoveMemory`, so each keystroke costs O(n), and
 reveal-caret counts lines from the start. That is fine for small files; a piece tree with snapshots replaces it when
 large-file editing is measured to need it.
+
+## Keystroke latency
+
+When the environment variable `VSXCODE_LATENCY_LOG` names a file, the editor records, for each `WM_CHAR` or
+`WM_KEYDOWN`, the time from taking it off the queue to the `BitBlt` of the next frame, using
+`QueryPerformanceCounter`. If several keys arrive before one frame, the oldest is measured. A key that changes nothing
+on screen is not recorded. On exit the samples are written to that file as little-endian u32 microseconds. Without
+the variable nothing is recorded or written. [benchmarks/keystroke-latency.ps1](benchmarks/keystroke-latency.ps1)
+drives the scenarios and reports percentiles.
 
 ## Edit history
 
