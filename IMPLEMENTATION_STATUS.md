@@ -193,3 +193,38 @@ Same branch (`text-engine-slice`, PR #2). Closes the first item of the text engi
 1. Word-wise movement and selection, PageUp/PageDown, Ctrl+Home/End, double-click word selection.
 2. Per-keystroke latency instrumentation, then a measured decision on a piece tree.
 3. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.
+
+## 2026-12-18: Word, page and document navigation
+
+Same branch (`text-engine-slice`, PR #2). Closes the first item of the previous section's next steps.
+
+### What changed
+
+- Ctrl+Left and Ctrl+Right move by word, with Shift to select. A character is a newline, a space or tab, a word
+  character (letters, digits, `_`, bytes ≥ 128) or punctuation. Ctrl+Right skips spaces and then one run of word or
+  punctuation characters, so `foo.bar` takes three steps, as in VS Code; at a line end it moves to the next line.
+- Ctrl+Home and Ctrl+End go to the document's start and end.
+- PageUp and PageDown move the caret and the view by the number of visible lines, keeping the remembered column.
+- Double-click selects the word under the pointer (or just before it), otherwise the run of spaces or punctuation.
+  The system Static class has no `CS_DBLCLKS`, so the editor compares each press's message time and position with the
+  previous press against `GetDoubleClickTime`.
+- Key handling now receives Shift and Ctrl as bits. The test driver sets Ctrl the same way as Shift
+  (`Send-VsxModKey`). 5 new tests.
+
+### Results
+
+| Item | Status | Result |
+|---|---|---|
+| Build | EXECUTED | 26,624 bytes; SHA-256 `31D5353889435845C667C6452A770CB03A8F919B28D8A7FAC64B8C1E8AA3A46A`; identical on rebuild |
+| Tests | EXECUTED | 40 passed, 0 failed, on two consecutive runs ([test-results-navigation.json](evidence/2026-12-18/test-results-navigation.json)). One PageDown moved 42 lines in the 1100×760 window |
+
+### Known gaps
+
+- Word boundaries are fixed classes; there is no `editor.wordSeparators` setting.
+- No triple-click line selection, Ctrl+Backspace or Ctrl+Delete word deletion, or Ctrl+Up/Down scrolling.
+
+### Next executable steps
+
+1. Per-keystroke latency instrumentation, then a measured decision on a piece tree.
+2. Ctrl+Backspace/Ctrl+Delete and triple-click, reusing the word boundaries.
+3. Unicode once [MrxSiN/XAX#447](https://github.com/MrxSiN/XAX/issues/447) lands.

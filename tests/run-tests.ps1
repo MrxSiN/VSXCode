@@ -171,6 +171,34 @@ try {
     })
     Check 'engine.mouse-drag-select' ((Get-Text $s4) -ceq '') "[$(Get-Text $s4)]"
 
+    # --- Navigation: word-wise, document start and end, pages, double-click -----------------------------------------
+    $VK_PGUP = 0x21; $VK_PGDN = 0x22
+    $w1 = Join-Path $ws 'wordright.txt'; Set-Text $w1 'foo.bar baz'
+    [void](Invoke-Session $w1 { param($h) Send-VsxModKey $h $VK_RIGHT 3 -Ctrl; Send-VsxChars $h 'X'; Send-VsxModKey $h $VK_RIGHT 1 -Ctrl; Send-VsxChars $h 'Y'; Send-VsxChars $h $CTRL_S })
+    Check 'nav.ctrl-right-word-ends' ((Get-Text $w1) -ceq 'foo.barX bazY') (Get-Text $w1)
+
+    $w2 = Join-Path $ws 'wordleft.txt'; Set-Text $w2 "alpha beta`ngamma"
+    [void](Invoke-Session $w2 {
+        param($h)
+        Send-VsxModKey $h $VK_END 1 -Ctrl; Send-VsxModKey $h $VK_LEFT 2 -Ctrl
+        Send-VsxModKey $h $VK_LEFT 1 -Ctrl -Shift; Send-VsxChars $h 'Z'; Send-VsxChars $h $CTRL_S
+    })
+    Check 'nav.ctrl-left-and-shift-select-word' ((Get-Text $w2) -ceq "alpha Z`ngamma") (Get-Text $w2).Replace("`n", '\n')
+
+    $w3 = Join-Path $ws 'docends.txt'; Set-Text $w3 "a`nb"
+    [void](Invoke-Session $w3 { param($h) Send-VsxModKey $h $VK_END 1 -Ctrl; Send-VsxChars $h 'E'; Send-VsxModKey $h $VK_HOME 1 -Ctrl; Send-VsxChars $h 'H'; Send-VsxChars $h $CTRL_S })
+    Check 'nav.ctrl-home-end' ((Get-Text $w3) -ceq "Ha`nbE") (Get-Text $w3).Replace("`n", '\n')
+
+    $pg = Join-Path $ws 'pages.txt'; Set-Text $pg ((0..199 | ForEach-Object { 'L{0:D3}' -f $_ }) -join "`n")
+    [void](Invoke-Session $pg { param($h) Start-Sleep -Milliseconds 200; Send-VsxKey $h $VK_PGDN; Send-VsxChars $h '#'; Send-VsxKey $h $VK_PGUP; Send-VsxChars $h '@'; Send-VsxChars $h $CTRL_S })
+    $pgLines = (Get-Text $pg) -split "`n"
+    $hashLine = [array]::FindIndex($pgLines, [Predicate[string]] { param($l) $l.StartsWith('#') })
+    Check 'nav.page-down-up' (($hashLine -ge 10) -and ($hashLine -lt 199) -and ($pgLines[0] -ceq 'L@000')) "page=$hashLine first=$($pgLines[0])"
+
+    $dc = Join-Path $ws 'dblclick.txt'; Set-Text $dc 'hello world'
+    [void](Invoke-Session $dc { param($h) Start-Sleep -Milliseconds 200; Send-VsxMouse $h down 71 5; Send-VsxMouse $h up 71 5; Send-VsxMouse $h down 71 5; Send-VsxMouse $h up 71 5; Send-VsxChars $h 'Z'; Send-VsxChars $h $CTRL_S })
+    Check 'nav.double-click-selects-word' ((Get-Text $dc) -ceq 'hello Z') (Get-Text $dc)
+
     # --- Clipboard (the user's clipboard text is saved and restored) ---------------------------------------------
     $savedClip = Get-Clipboard -Raw
     try {

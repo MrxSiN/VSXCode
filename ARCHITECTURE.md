@@ -28,7 +28,7 @@ path yet). `@vsxcode_main`:
 3. Reads the path from the command line (`@parse_cmd`), loads the file (`@load`, `@normalize_eol`) and creates the
    window.
 4. Loops: drains `PeekMessageA` (with `TranslateMessage` and `DispatchMessageA`), routes `WM_CHAR`, `WM_KEYDOWN`,
-   the left-button mouse messages, `WM_MOUSEWHEEL` and `WM_PAINT` to handlers (Shift comes from `GetKeyState`), repaints when dirty, then blocks in `MsgWaitForMultipleObjects` (500 ms
+   the left-button mouse messages, `WM_MOUSEWHEEL` and `WM_PAINT` to handlers (Shift and Ctrl come from `GetKeyState`), repaints when dirty, then blocks in `MsgWaitForMultipleObjects` (500 ms
    timeout). An idle editor uses no CPU.
 5. When the window is gone, writes a recovery file if there are unsaved changes, frees the view and exits.
 
@@ -43,7 +43,8 @@ path yet). `@vsxcode_main`:
 | `load` | Opens the document. Missing → new document; unreadable or ≥ 8 MiB → read-only |
 | `normalize_eol` | Converts CRLF pairs to LF in a byte range (the loaded file or pasted text) |
 | `on_char`, `key_down`, `wheel` | Keyboard input, Ctrl shortcuts and scrolling |
-| `mouse_down`, `mouse_move`, `pos_from_point` | Click, Shift+click and drag selection; maps a client point to a position |
+| `mouse_down`, `mouse_move`, `pos_from_point` | Click, Shift+click, drag and double-click selection; maps a client point to a position |
+| `char_class`, `run_start`, `run_end`, `word_left`, `word_right`, `select_word` | Word boundaries: newline, spaces, word characters (letters, digits, `_`, bytes ≥ 128) and other punctuation |
 | `set_sel`, `sel_lo`, `sel_hi` | Caret and anchor; the desired column for Up/Down |
 | `begin_action`, `log_record`, `edit_insert`, `edit_delete`, `undo`, `redo` | Recorded edits and the undo and redo stacks |
 | `raw_insert`, `raw_delete`, `view_copy`, `touched` | Unrecorded buffer moves and change flags |
@@ -63,7 +64,7 @@ path yet). `@vsxcode_main`:
 | 96 | 4 | Bytes transferred by `ReadFile`/`WriteFile` |
 | 128 | 4 each | Length, caret, dirty, modified (140), scroll top (144), reveal caret (148), read-only (152), has path (156), path offset (160), shown title (172), wanted title (176), CRLF (180), anchor (184), desired column (188), undo top (192), redo top (196), undo group (200), typing run (204), dragging (208), one-byte scratch (212), line height (216), character width (220) |
 | 224 | 8 | Font handle |
-| 232 | 4 each | Document state id, last issued state id (236), saved state id (240), clipboard sequence number of the last line copy (244) |
+| 232 | 4 each | Document state id, last issued state id (236), saved state id (240), clipboard sequence number of the last line copy (244), last click time (248), last click position (252) |
 | 256–496 | — | Window class, the four titles, the recovery suffix, `"\r\n"`, four spaces (480), `"Consolas"` (488) |
 | 576 | 60 | `TEXTMETRICA` |
 | 1024 | 2048 | Copy of the command line; the path is a slice of it |
@@ -92,5 +93,6 @@ rather than refusing the edit; an edit too large for the undo region is applied 
 ## Limits of this slice
 
 Text is single-byte (Latin-1 through the ANSI APIs). There is no UTF-8 or UTF-16, IME, bidi, grapheme handling,
-horizontal scrolling, word-wise movement or double-click word selection. Pasted text of 1 MiB or more is ignored.
+horizontal scrolling, triple-click line selection, or Ctrl+Backspace/Ctrl+Delete word deletion. A double-click is
+detected from the message time and position, because the system Static class has no `CS_DBLCLKS`. Pasted text of 1 MiB or more is ignored.
 Untitled documents cannot be saved, because there is no Save As dialog. The full list is in [FEATURE_MATRIX.json](FEATURE_MATRIX.json).

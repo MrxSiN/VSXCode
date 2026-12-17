@@ -13,7 +13,8 @@ built from an XAX semantic graph. It is not yet a VS Code replacement. See
 - Open a file from the command line, edit it, and save with **Ctrl+S**. A path that does not exist opens as a new
   file and is created when you save.
 - Typing, Enter, Tab (four spaces), Backspace, Delete, the arrow keys, Home and End, and mouse-wheel scrolling.
-- Selection with Shift+arrows, Shift+Home/End, click, Shift+click and drag; **Ctrl+A**.
+- Ctrl+Left/Right by word, Ctrl+Home/End, PageUp/PageDown.
+- Selection with Shift plus any of those keys, click, Shift+click, drag and double-click; **Ctrl+A**.
 - **Ctrl+C**, **Ctrl+X** and **Ctrl+V** through the system clipboard; with nothing selected they copy or cut the
   whole line, and pasting it inserts it above the caret's line.
 - **Ctrl+Z** undo and **Ctrl+Y** / **Ctrl+Shift+Z** redo; typing undoes a word at a time, and undoing back
