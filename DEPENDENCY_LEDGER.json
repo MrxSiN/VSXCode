@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-18",
+  "firstPartyShippedCode": [
+    {
+      "component": "build/vsxcode.exe",
+      "origin": "src/vsxcode.batch (XAX semantic graph), compiled by the pinned XAX seed",
+      "language": "XAX",
+      "xaxPurity": "All first-party logic is XAX graphs. The PE image also holds code the XAX backend generates (entry, import thunks); that is compiler output, not hand-written foreign code."
+    }
+  ],
+  "systemInterfaces": [
+    { "name": "kernel32.dll", "kind": "OS-supplied", "uses": "VirtualAlloc/VirtualFree, files, command line, FreeConsole, RtlMoveMemory, Sleep, ExitProcess" },
+    { "name": "user32.dll", "kind": "OS-supplied", "uses": "window, messages, title, client rect, DC" },
+    { "name": "gdi32.dll", "kind": "OS-supplied", "uses": "text and rectangle drawing, stock objects" }
+  ],
+  "buildTools": [
+    { "name": "xaxc (XAX Windows seed 0055)", "kind": "toolchain", "shipped": false, "pin": "xax-toolchain.json" },
+    { "name": "XAX base request hash_request.xax", "kind": "toolchain input", "shipped": false, "note": "Provides the process entry contract and the VirtualAlloc/ExitProcess declarations the batch reuses." },
+    { "name": "PowerShell 7", "kind": "build and test driver", "shipped": false }
+  ],
+  "testOnlyTools": [
+    { "name": "PowerShell + .NET Add-Type (user32 P/Invoke)", "files": ["tests/lib/*.ps1", "tests/run-tests.ps1", "benchmarks/startup.ps1"], "shipped": false },
+    { "name": "Windows curl.exe", "use": "positive control for the import scanner", "shipped": false }
+  ],
+  "assets": [],
+  "temporaryNonXaxRuntime": []
+}

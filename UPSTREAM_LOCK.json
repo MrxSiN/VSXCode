@@ -1,0 +1,71 @@
+{
+  "retrieved": "2026-12-18",
+  "method": "git ls-remote HEAD and GitHub repository metadata (license as reported by GitHub; NOASSERTION means per-file review is required before any reuse)",
+  "projects": [
+    {
+      "name": "XAX",
+      "url": "https://github.com/MrxSiN/XAX",
+      "commit": "b567cb1aa7486b229ecb723259e75e3a085200bd",
+      "version": "Windows seed release 0055 (x86_64-windows-pe-v1 1c4641974f24f5925d68a7f79194e3f662740844b2058ecc5163e8dc934b77b9)",
+      "license": "none declared in GitHub metadata",
+      "targets": ["windows-x86_64-pe (R3)", "linux-x86_64 (R3)"],
+      "purpose": "Toolchain: semantic graph, verifier, compiler and PE target. Build input for every release.",
+      "role": "toolchain"
+    },
+    {
+      "name": "Code - OSS",
+      "url": "https://github.com/microsoft/vscode",
+      "commit": "c233c9c5f55ab8ac9e6f15f1b22691e2f4475285",
+      "version": "main at retrieval; UX/API parity version not yet pinned",
+      "license": "MIT (branding and Marketplace services excluded)",
+      "purpose": "Behaviour, public API and tests reference",
+      "role": "reference"
+    },
+    {
+      "name": "VSCodium",
+      "url": "https://github.com/VSCodium/vscodium",
+      "commit": "822731d026fbdad499a488542b56c96c08e9e68d",
+      "version": "1.143.17232 (latest tag; also the build installed on the development machine, commit c072cf642cbbadabefa22f39c58cc902a8b7427f)",
+      "license": "MIT",
+      "purpose": "Primary visual and behavioural oracle; privacy patch reference",
+      "role": "reference"
+    },
+    {
+      "name": "RSCode",
+      "url": "https://github.com/rokartur/rscode",
+      "commit": "8fd4fcb7a31463d36fca04d21cdc8c93493d6eab",
+      "version": "main at retrieval (no release tags)",
+      "license": "Apache-2.0",
+      "purpose": "Native VS Code compatibility strategy, coverage ledger and benchmarks",
+      "role": "reference"
+    },
+    {
+      "name": "Zed",
+      "url": "https://github.com/zed-industries/zed",
+      "commit": "729ff577c89b4a54253cd8cde5fa253e7a0c6c88",
+      "version": "v1.33.0 is the latest release tag",
+      "license": "NOASSERTION (mixed GPL/AGPL/Apache by component; review per file)",
+      "purpose": "Architecture study only: text engine, GPU UI, concurrency. No code reuse without per-file license review.",
+      "role": "reference"
+    },
+    {
+      "name": "GPUI",
+      "url": "https://github.com/zed-industries/gpui",
+      "commit": "2dabeada189d7f84981319a474abd9d747b50a07",
+      "license": "NOASSERTION (verify at the pinned revision before any reuse)",
+      "purpose": "GPU UI design reference",
+      "role": "reference"
+    },
+    {
+      "name": "Open VSX",
+      "url": "https://github.com/eclipse-openvsx/openvsx",
+      "commit": "b2cd88db12bd4711675c07726b9daef505737663",
+      "license": "EPL-2.0",
+      "purpose": "Default extension registry protocol",
+      "role": "reference"
+    }
+  ],
+  "notInspected": [
+    "VS Code Extension API, LSP, DAP and Zed extension API documentation: pinned when their milestones start (M4, M5, M7)."
+  ]
+}

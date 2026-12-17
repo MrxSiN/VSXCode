@@ -1,0 +1,95 @@
+# Implementation status
+
+Dated sections are records. Add a new section for new work; do not rewrite old ones.
+
+## 2026-12-18: M0 audit and the first native editor slice (Windows x86-64)
+
+### Summary
+
+VSXCode now builds from an XAX semantic graph into a 10,240-byte native PE that opens, edits and saves text files.
+It covers the "first vertical slice" in the brief: window, input, open/edit/save, rendering, local-only operation,
+with automated correctness and privacy tests. It is a plain-text editor, not a VS Code-equivalent workbench.
+Everything from M3 onward has not started.
+
+### Toolchain (EXECUTED)
+
+| Item | Value |
+|---|---|
+| XAX commit | `b567cb1aa7486b229ecb723259e75e3a085200bd` (equal to `origin/main` on 2026-12-18) |
+| Windows seed | release 0055, SHA-256 `1c4641974f24f5925d68a7f79194e3f662740844b2058ecc5163e8dc934b77b9`, matches `compiler/bootstrap/RELEASES` |
+| Base request | `compiler/integration/windows_helpers/hash_request.xax`, root `7afd44ec…` |
+| Toolchain probe | Rebuilding the existing XAX Pixel Engine GUI batch with seed 0055 gave exit 0 for edit, verify, resolve and build |
+
+### Commands and results
+
+| Command | Result |
+|---|---|
+| `./build.ps1` | exit 0; `build/vsxcode.exe` 10,240 bytes, SHA-256 `3BD3E87BCC50C332CBE6F7E04D0744D816F38A74A19E9D7265AF655AAC919608` |
+| `./build.ps1`, run again | Same SHA-256. Earlier revisions were also reproducible across three builds |
+| `./tests/run-tests.ps1` | exit 0, **17 passed, 0 failed** ([evidence/2026-12-18/test-results.json](evidence/2026-12-18/test-results.json)) |
+| `./benchmarks/startup.ps1` | MEASURED, 30 runs after 3 warm-ups ([evidence/2026-12-18/startup-baseline.json](evidence/2026-12-18/startup-baseline.json)) |
+
+Screenshot: [evidence/2026-12-18/m2-editor-window.png](evidence/2026-12-18/m2-editor-window.png).
+
+### Baseline measurements (MEASURED, this build only)
+
+| Metric | Median | p95 | Range |
+|---|---:|---:|---:|
+| Process start → top-level window exists | 472 ms | 495 ms | 440–501 ms |
+| Private memory, idle, 88 KB document | 21.3 MiB | — | — |
+| Working set, idle | 20.5 MiB | — | — |
+
+Caveats: the time includes PowerShell `Start-Process` and console-host startup (the image is console-subsystem),
+and it marks window creation, not first painted frame. Almost all private memory is the 14.4 MiB heap view committed up
+front. **No competitor comparison was run.** VSCodium 1.143.17232 is installed on this machine, but the harness has to
+separate its own overhead and measure first paint before a same-machine comparison would mean anything (NOT RUN).
+
+### Privacy and security status
+
+- Zero first-party telemetry: **verified for this build's scope** by import allowlist, a scanner positive control, a
+  search for strings that would allow dynamic loading, and runtime socket sampling. A packet capture has **not** been done.
+- Data safety: atomic save, a recovery file on close with unsaved changes, read-only mode for large or unreadable
+  files. Each has a test.
+- Open risks: device and UNC paths are accepted as given; the recovery file name is fixed per document.
+
+### Decisions
+
+1. **Static control + PeekMessage loop instead of a registered window class.** XAX has not demonstrated a 4-parameter
+   `win64-c` callback (WndProc); polling is the only proven route (XAX Pixel Engine).
+2. **One heap view holds all state.** Checked accesses give bounds safety; layout in [ARCHITECTURE.md](ARCHITECTURE.md).
+3. **LF in memory, CRLF restored on save,** as VS Code does, so the caret cannot split a line ending. A test found
+   that bug in the first version.
+4. **Write a recovery file, then move it over the target** for saves and hot exit, never truncate-then-write.
+5. **The batch is the committed source.** The first version was numbered by a private authoring aid that is not
+   committed, because the repository's rule is XAX-only and an invented text format must not become the source.
+   Later changes go through `xaxc edit` views and batches.
+6. **`FreeConsole` at startup** until XAX can emit GUI-subsystem executables.
+
+### Upstream XAX gaps found (issues not filed; filing needs the owner's go-ahead)
+
+| Gap | Evidence | Effect here |
+|---|---|---|
+| PE executables are always console subsystem | `compiler/reference/xax_pe.py:237`; built image has subsystem 3 | A console appears when VSXCode starts from Explorer |
+| Seed 0055 does not elide borrowed-view returns on `call.direct` with 5 machine operands | `NATIVE-CALL-ARITY` `[5, 2]` on `write_span`; the same signature with 4 operands builds | Helpers must take at most 4 machine arguments |
+| No demonstrated WndProc-style callback | No GUI or callback example in the XAX repository at the pinned commit | No custom window class, so no proper paint, IME or accessibility handling |
+| No UTF-16 or Unicode text facilities | Survey; `xax.text` has no encoding conversion | ANSI-only text and paths |
+
+### Not done (by milestone)
+
+- **M0:** Code - OSS command, settings and API inventory; `spec/` documents (parity, benchmark, extension API,
+  privacy test); license decision (no LICENSE file: the owner must choose); trademark check of the name.
+- **M1:** Linux x86-64 target; GPU path; accessibility (UIA); font shaping and Unicode; mixed-DPI handling; probes
+  for threads, process spawning, IPC and sockets.
+- **M2:** text engine (rope or piece tree, snapshots), undo/redo, selection, clipboard, UTF-8, syntax highlighting,
+  large-file editing, latency instrumentation.
+- **M3–M9:** not started (workbench, services, extension platform with an XAX JS engine and Node runtime, parity
+  suites, competitive benchmarks, strict release).
+
+### Next executable steps
+
+1. Get the owner's go-ahead to file the four upstream XAX issues above; fix the subsystem flag upstream if it is small.
+2. Text engine slice: piece table in the heap view with undo/redo and selection, plus clipboard (`OpenClipboard`,
+   `CF_TEXT`). Add per-keystroke latency instrumentation before optimizing.
+3. Double-buffered rendering (`CreateCompatibleDC` / `BitBlt`) to remove flicker, and Consolas through `CreateFontA`.
+4. Benchmark harness v2: first-paint detection and a GUI-subsystem launch path, then same-machine baselines against
+   VSCodium.
