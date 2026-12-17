@@ -51,7 +51,7 @@ path yet). `@vsxcode_main`:
 | `delete_selection`, `type_bytes` | Replace the selection with typed or pasted bytes |
 | `copy_sel`, `copy_out`, `count_lf`, `paste`, `open_clip`, `line_hi` | `CF_TEXT` clipboard: copy in the document's line endings (the whole line when nothing is selected), paste with CRLF folded to LF; `OpenClipboard` is retried for up to about 100 ms |
 | `lat_init`, `lat_mark`, `lat_frame`, `lat_dump` | Opt-in keystroke latency recording (see below) |
-| `open_find`, `find_char`, `find_run`, `find_scan`, `match_at`, `count_matches`, `compose_bar`, `utoa`, `draw_find` | Find bar (see below) |
+| `open_find`, `open_replace`, `find_char`, `find_run`, `find_scan`, `match_at`, `count_matches`, `replace_one`, `replace_all`, `compose_bar`, `compose_repl`, `utoa`, `draw_find` | Find and replace bar (see below) |
 | `mark_state` | Modified flag and title from the document state id versus the saved one |
 | `line_start`, `line_end`, `caret_line`, `seek_line`, `seek_fwd`, `back_nl`, `count_lf` | Line arithmetic over the byte buffer, using the line cache |
 | `save`, `write_recovery`, `write_body`, `write_span` | Atomic save: write the recovery file, then `MoveFileExA(REPLACE_EXISTING, WRITE_THROUGH)` |
@@ -70,16 +70,18 @@ path yet). `@vsxcode_main`:
 | 256–496 | — | Window class, the four titles, the recovery suffix, `"\r\n"`, four spaces (480), `"Consolas"` (488) |
 | 576 | 60 | `TEXTMETRICA` |
 | 504 | 20 | `"VSXCODE_LATENCY_LOG"` |
-| 528–553 | — | Find bar strings: `"Find: "`, `" of "` (536), `"No results"` (544) |
+| 528–575 | — | Find bar strings: `"Find: "`, `" of "` (536), `"No results"` (544), `"Find:    "` (556), `"Replace: "` (566) |
 | 1024 | 2048 | Copy of the command line; the path is a slice of it |
 | 3200 | 2176 | Recovery path (at most 2,065 bytes: the command line is capped at 2,048) |
 | 5376 | 256 | Find query |
 | 5600 | 16 | Digit scratch for the match count |
 | 5632 | 512 | Find bar text |
+| 6144 | 256 | Replacement |
+| 6400 | 512 | Replace row text |
 | 7296 | 32 | Latency state: pending counter value, counter frequency (7304), sample count (7312), enabled (7316), scratch (7320) |
 | 7328 | 8 | Line cache: a line number and the offset where it starts (7332) |
 | 7336 | 4 | Click count of the current multi-click (1–3) |
-| 7340 | 4 each | Find bar open, query length (7344), match count (7348), current match index (7352) |
+| 7340 | 4 each | Find bar open, query length (7344), match count (7348), current match index (7352), replacement length (7356), focus 0 find / 1 replace (7360), replace row shown (7364) |
 | 7424 | 768 | Latency output path |
 | 8192 | 8 MiB | Document bytes, LF line endings |
 | 8396800 | 3 MiB | Undo records |
@@ -105,6 +107,12 @@ to the next match and Shift+Enter or Shift+F3 to the previous, both wrapping. Es
 selected. Other keys are ignored and Ctrl shortcuts other than Ctrl+S do nothing; a click in the text closes the bar.
 F3 and Shift+F3 also work with the bar closed. Matching is ASCII case-insensitive and cannot span lines. Each search
 and each count is one pass over the document.
+
+Ctrl+H opens the bar with a Replace row (focus in Replace when there is already a query). Ctrl+H and Backspace are
+both `WM_CHAR` 8; the event loop reads Ctrl with `GetKeyState` and passes Ctrl+H to `on_char` as 264. Tab moves
+between the fields. Enter in the Replace field replaces the selection if it is a match, then selects the next match;
+Ctrl+Alt+Enter replaces every match left to right as one undo group. Both are refused on read-only documents.
+Replace all makes one edit per match, so it moves the rest of the document once per match.
 
 ## Keystroke latency
 

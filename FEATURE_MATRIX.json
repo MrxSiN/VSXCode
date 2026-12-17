@@ -29,7 +29,7 @@
     { "id": "editor.unicode-utf8", "status": "not_started" },
     { "id": "editor.ime-bidi-graphemes", "status": "not_started" },
     { "id": "editor.find", "status": "verified", "tests": ["find.incremental-then-next", "find.case-insensitive", "find.wraps-to-start", "find.shift-enter-previous-wraps", "find.backspace-edits-query", "find.no-match-keeps-caret", "find.seed-from-selection-and-f3", "find.document-keys-ignored-while-open"], "evidence": "evidence/2026-12-18/m2-find.png", "difference": "Bar drawn in the editor frame; ASCII case-insensitive only; no match-case, whole-word or regex toggles; other matches are not highlighted; no cursor movement, selection or paste inside the query" },
-    { "id": "editor.replace", "status": "not_started" },
+    { "id": "editor.replace", "status": "verified", "tests": ["replace.enter-replaces-current-and-moves", "replace.ctrl-h-tab-and-twice", "replace.ctrl-alt-enter-replaces-all", "replace.replace-all-is-one-undo", "replace.backspace-edits-replacement", "replace.plain-backspace-is-not-ctrl-h"], "evidence": "evidence/2026-12-18/m2-replace.png", "difference": "No preserve-case or regex capture groups; replace all costs about 1 ms per match on a 7.2 MB document" },
     { "id": "editor.syntax-highlighting", "status": "not_started" },
     { "id": "editor.multi-cursor", "status": "not_started" },
     { "id": "editor.minimap-folding-sticky-scroll", "status": "not_started" },
